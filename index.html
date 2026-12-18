@@ -122,8 +122,9 @@ main{max-width:760px}
 <div class="tw"><table><thead><tr><th>Data</th><th>Dia</th><th>Horário</th><th>Horas</th><th>Atividade</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="card" id="gencard"><h2><span class="n">4</span>Gerar o trabalho</h2>
 <div class="g2" style="grid-template-columns:1fr"><div><label for="gtipo">Tipo de trabalho</label><select id="gtipo"><option>Estágio supervisionado</option><option>Projeto de extensão</option><option>TCC</option><option>Prática pedagógica (projeto de ensino)</option></select></div>
+<div id="modbox"><label for="gmod">Modalidade do estágio</label><select id="gmod"><option>Observação</option><option>Coparticipação</option><option>Regência</option><option>Gestão escolar</option></select></div>
 <div><label for="gnivel">Etapa ou público</label><input id="gnivel" placeholder="Ex.: 3º ano do Ensino Fundamental"></div></div>
-<label for="gtema">Tema</label><input id="gtema" placeholder="Ex.: Alfabetização de alunos com deficiência">
+<label for="gtema" id="gtemal">Tema</label><input id="gtema" placeholder="Ex.: Alfabetização de alunos com deficiência">
 <div class="g2"><div><label for="gnome">Seu nome</label><input id="gnome"></div><div><label for="gcurso">Curso</label><input id="gcurso" placeholder="Pedagogia"></div>
 <div><label for="gmat">Matrícula ou RA</label><input id="gmat"></div><div><label for="gpolo">Polo</label><input id="gpolo"></div><div><label for="gorient">Orientador (opcional)</label><input id="gorient"></div><div><label for="gdisc">Disciplina (opcional)</label><input id="gdisc"></div><div><label for="glocal">Cidade</label><input id="glocal"></div><div><label for="gescola">Escola ou local</label><input id="gescola"></div></div>
 <div id="codebox" hidden><label for="gcode">Código de acesso</label><input id="gcode" autocomplete="off"></div>
@@ -263,6 +264,44 @@ const SECS={
   ["Considerações finais","responda ao problema de pesquisa e aponte limites e caminhos futuros"],
   ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]]
 };
+
+const MODS={
+ "Observação":[
+  ["Introdução","apresente o estágio de observação, o local, o período, a carga horária e os objetivos, e anuncie a organização do relatório"],
+  ["Caracterização da escola","localização, estrutura física, organização, equipe e Projeto Político-Pedagógico, apenas com o que consta nas anotações"],
+  ["Observação da turma e da prática do professor","rotina, relação professor e alunos, organização do tempo e do espaço, recursos e estratégias, descritas sem julgar nem intervir"],
+  ["Fundamentação teórica","a observação como etapa da formação docente, o estágio na LDB e na Lei 11.788/2008, com autores em citações indiretas (autor, ano)"],
+  ["Análise e reflexão","relacione o observado com a teoria e a BNCC quando pertinente, e com a futura prática docente"],
+  ["Considerações finais","aprendizagens, desafios e contribuições do estágio de observação"],
+  ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]],
+ "Coparticipação":[
+  ["Introdução","apresente o estágio de coparticipação, o local, o período, a carga horária e os objetivos"],
+  ["Caracterização da escola e da turma","escola, turma e professor regente, só com dados das anotações"],
+  ["Atividades de coparticipação","em ordem, como auxiliou o professor regente: materiais, apoio individual, correção, organização da turma, com datas e horas quando houver"],
+  ["Fundamentação teórica","a coparticipação como etapa da formação, mediação pedagógica e relação teoria e prática, em citações indiretas"],
+  ["Análise e reflexão","o que a participação ensinou sobre planejamento, mediação e relação com os alunos, com a BNCC quando pertinente"],
+  ["Considerações finais","aprendizagens e desafios, sem repetir seções anteriores"],
+  ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]],
+ "Regência":[
+  ["Introdução","apresente o estágio de regência, o local, o período, a carga horária, a turma e os objetivos"],
+  ["Caracterização da escola e da turma","escola, turma, perfil dos alunos e professor regente, só com dados das anotações"],
+  ["Planejamento das aulas","objetivos, objetos de conhecimento e habilidades da BNCC, metodologia, recursos e avaliação, organizados em começo, meio e encerramento"],
+  ["Descrição da regência","narre as aulas ministradas em ordem, com datas, atividades e reação da turma, apenas com o que consta nas anotações"],
+  ["Fundamentação teórica","didática, planejamento e avaliação, com a BNCC e autores em citações indiretas"],
+  ["Análise e reflexão","autoavaliação da prática: o que funcionou, dificuldades e o que mudaria, ligando teoria e prática"],
+  ["Considerações finais","contribuições da regência para a formação docente"],
+  ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]],
+ "Gestão escolar":[
+  ["Introdução","apresente o estágio em gestão escolar, o local, o período, a carga horária e os objetivos"],
+  ["Caracterização da escola","estrutura, organização administrativa e pedagógica, equipe gestora, comunidade atendida, só com dados das anotações"],
+  ["Projeto Político-Pedagógico e gestão democrática","análise do PPP, do regimento, dos conselhos e da participação da comunidade, com base na LDB e nas anotações"],
+  ["Acompanhamento da equipe gestora","atuação da direção e da coordenação pedagógica, reuniões, conselho de classe, formação continuada e rotina administrativa observadas"],
+  ["Fundamentação teórica","gestão democrática, coordenação pedagógica e legislação, em citações indiretas (autor, ano)"],
+  ["Proposta de intervenção","se as anotações trouxerem, descreva o projeto ou ação proposta à escola; sem dados, use [COMPLETAR]"],
+  ["Análise e reflexão","relacione a vivência com a teoria e com a futura atuação profissional"],
+  ["Considerações finais","aprendizagens e desafios"],
+  ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]]
+};
 SECS["Prática pedagógica (projeto de ensino)"]=[
   ["Introdução","apresente o tema, a dificuldade de aprendizagem escolhida e o objeto de conhecimento da BNCC trabalhado"],
   ["Justificativa","explique por que o tema importa para a turma e para a formação do professor"],
@@ -298,7 +337,10 @@ const INST_SECS={
   ["Considerações finais","retome objetivos e responda ao problema"],
   ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]]
 };
-function secsFor(tipo){return INST_SECS[$('inst').value+'|'+tipo]||SECS[tipo]}
+function secsFor(tipo){const k=$('inst').value+'|'+tipo;if(tipo==='Estágio supervisionado'&&!INST_SECS[k])return MODS[$('gmod').value];return INST_SECS[k]||SECS[tipo]}
+function temaEfetivo(){const v=$('gtema').value.trim();return v||($('gtipo').value==='Estágio supervisionado'?'Estágio supervisionado de '+$('gmod').value.toLowerCase():'')}
+function ajustaTipo(){const e=$('gtipo').value==='Estágio supervisionado';$('modbox').hidden=!e;$('gtemal').textContent=e?'Foco do estágio (opcional)':'Tema';$('gtema').placeholder=e?'Ex.: Alfabetização de alunos com deficiência':'Ex.: Alfabetização de alunos com deficiência'}
+$('gtipo').onchange=ajustaTipo;ajustaTipo();
 
 const cuse=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
 const API_URL='';  // endereco do Worker (ver worker/README.md). Vazio = so funciona dentro do Claude.
@@ -319,7 +361,7 @@ function gprompt(i,list,ctx,prev){
  return `Você é um redator acadêmico brasileiro ajudando um estudante a escrever o rascunho de uma seção do seu trabalho. Escreva APENAS o texto da seção "${nome}".
 
 DADOS DO TRABALHO
-Tipo: ${ctx.tipo}${ctx.etapaEst?` (${ctx.etapaEst})`:''}
+Tipo: ${ctx.tipo}${ctx.mod?', modalidade '+ctx.mod:''}${ctx.etapaEst?` (${ctx.etapaEst})`:''}
 Instituição: ${ctx.inst}
 Curso: ${ctx.curso||'[COMPLETAR: curso]'}
 Tema: ${ctx.tema}
@@ -354,10 +396,10 @@ async function callModel(prompt,onText){
  const j=await r.json();return j.text
 }
 async function gerar(){
- const tema=$('gtema').value.trim();
- if(!tema){setMsg('Digite o tema.');return}
+ const tema=temaEfetivo();
+ if(!tema){setMsg('Digite o tema do trabalho.');return}
  const tipo=$('gtipo').value,list=secsFor(tipo);
- const ctx={tipo,inst:$('inst').value,etapaEst:tipo==='Estágio supervisionado'?$('tipo').value:'',curso:$('gcurso').value,tema,nivel:$('gnivel').value,escola:$('gescola').value,
+ const ctx={mod:tipo==='Estágio supervisionado'?$('gmod').value:'',tipo,inst:$('inst').value,etapaEst:tipo==='Estágio supervisionado'?$('tipo').value:'',curso:$('gcurso').value,tema,nivel:$('gnivel').value,escola:$('gescola').value,
   notas:$('gnotas').value.trim(),carga:tipo==='Estágio supervisionado'?($('total').value+' h, de '+(lastText.match(/Período: (.*)/)||[0,'período a definir'])[1]):'a definir',tam:'entre 150 e 350 palavras'};
  G.secs=[];$('doc').innerHTML='';$('outcard').hidden=false;$('gen').disabled=true;$('stop').hidden=false;
  G.ctl=new AbortController();let prev='';
@@ -385,11 +427,11 @@ function dados(){
  return {tipo,inst,unig,instProp:{'UNIGRANDE':'do Centro Universitário UNIGRANDE','Anhanguera / Unopar':'da Universidade Anhanguera','Claro Educacional':'da Claro Educacional','FIPEMIG':'da FIPEMIG'}[inst]||('de '+inst),
   instNome:({'UNIGRANDE':'CENTRO UNIVERSITÁRIO UNIGRANDE','Anhanguera / Unopar':'UNIVERSIDADE ANHANGUERA','Claro Educacional':'CLARO EDUCACIONAL','FIPEMIG':'FIPEMIG'}[inst]||inst).toUpperCase(),
   etapa:$('tipo').value.replace(/\s*\(.*\)\s*$/,''),
-  nome:$('gnome').value.trim(),curso:$('gcurso').value.trim(),tema:$('gtema').value.trim(),local:$('glocal').value.trim(),ano:String(new Date().getFullYear()),
+  nome:$('gnome').value.trim(),curso:$('gcurso').value.trim(),tema:temaEfetivo(),local:$('glocal').value.trim(),ano:String(new Date().getFullYear()),
   mat:$('gmat').value.trim(),polo:$('gpolo').value.trim(),orient:$('gorient').value.trim(),disc:$('gdisc').value.trim()};
 }
 function natureza(d){
- const alvo={'Estágio supervisionado':'Relatório de estágio','Projeto de extensão':'Relatório de atividades extensionistas','TCC':'Trabalho de conclusão de curso','Prática pedagógica (projeto de ensino)':'Trabalho'}[d.tipo];
+ const alvo={'Estágio supervisionado':'Relatório de estágio supervisionado'+($('gmod').value?' de '+$('gmod').value.toLowerCase():''),'Projeto de extensão':'Relatório de atividades extensionistas','TCC':'Trabalho de conclusão de curso','Prática pedagógica (projeto de ensino)':'Trabalho'}[d.tipo];
  return alvo+' apresentado ao curso de '+(d.curso||'[curso]')+' '+d.instProp+(d.disc?', na disciplina '+d.disc:'')+', como requisito parcial para avaliação.';
 }
 function checkExport(){
