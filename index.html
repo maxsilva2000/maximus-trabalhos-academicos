@@ -41,11 +41,13 @@ table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:7px 6px
 <section class="card"><h2>2. Carga horária e horário</h2>
 <div class="g2"><div><label for="total">Carga total (h)</label><input id="total" type="number" min="1" step="0.5" value="150"></div>
 <div><label for="perday">Horas por dia (máx. 6)</label><select id="perday"></select></div>
+<div><label for="minday">Mínimo por dia (h)</label><select id="minday"><option value="0">Sem mínimo</option><option value="1">1 h</option><option value="2">2 h</option></select></div>
 <div><label for="start">Data de início</label><input id="start" type="date"></div>
 <div><label for="time">Horário de entrada</label><input id="time" type="time" value="07:00"></div></div>
 <label>Dias da semana</label><div class="days" id="wd"></div>
 <label for="skip">Dias que não vai (feriados, provas), um por linha: dd/mm/aaaa</label><textarea id="skip" rows="2" placeholder="15/02/2027"></textarea>
-<div class="note">Regras da Lei do Estágio: no máximo 6 h por dia e 30 h por semana. O app respeita as duas sozinho.</div></section>
+<label style="display:flex;align-items:center;gap:8px;color:var(--tx)"><input type="checkbox" id="nfer" checked style="width:auto"> Pular feriados nacionais fixos (1/1, 21/4, 1/5, 7/9, 12/10, 2/11, 15/11, 20/11, 25/12)</label>
+<div class="note">Lei do Estágio: no máximo 6 h por dia e 30 h por semana. Algumas faculdades exigem também mínimo por dia (UNIGRANDE: 2 h). O app respeita tudo sozinho.</div></section>
 
 <section class="card"><h2>3. Divisão por atividade</h2><div id="acts"></div>
 <button class="ghost" id="addact" type="button">+ atividade</button>
@@ -55,11 +57,11 @@ table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:7px 6px
 <div style="margin:10px 0"><button id="copy" type="button">Copiar resumo</button> <span class="note" id="cmsg"></span></div>
 <div class="tw"><table><thead><tr><th>Data</th><th>Dia</th><th>Horário</th><th>Horas</th><th>Atividade</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="card" id="gencard"><h2>4. Gerar o trabalho</h2>
-<div class="g2"><div><label for="gtipo">Tipo de trabalho</label><select id="gtipo"><option>Estágio supervisionado</option><option>Projeto de extensão</option><option>TCC</option></select></div>
+<div class="g2"><div><label for="gtipo">Tipo de trabalho</label><select id="gtipo"><option>Estágio supervisionado</option><option>Projeto de extensão</option><option>TCC</option><option>Prática pedagógica (projeto de ensino)</option></select></div>
 <div><label for="gnivel">Etapa ou público</label><input id="gnivel" placeholder="Ex.: 3º ano do Ensino Fundamental"></div></div>
 <label for="gtema">Tema</label><input id="gtema" placeholder="Ex.: Alfabetização de alunos com deficiência">
 <div class="g2"><div><label for="gnome">Seu nome</label><input id="gnome"></div><div><label for="gcurso">Curso</label><input id="gcurso" placeholder="Pedagogia"></div>
-<div><label for="glocal">Cidade</label><input id="glocal"></div><div><label for="gescola">Escola ou local</label><input id="gescola"></div></div>
+<div><label for="gmat">Matrícula ou RA</label><input id="gmat"></div><div><label for="gpolo">Polo</label><input id="gpolo"></div><div><label for="glocal">Cidade</label><input id="glocal"></div><div><label for="gescola">Escola ou local</label><input id="gescola"></div></div>
 <label for="gnotas">Suas anotações reais (o que você viu, fez, ouviu, datas, conversas)</label>
 <textarea id="gnotas" rows="6" placeholder="Quanto mais detalhe real, mais o texto fica específico e com a sua cara. O app não inventa fatos: onde faltar dado, ele deixa [COMPLETAR]."></textarea>
 <div class="note">A instituição e o tipo de estágio vêm da etapa 1. O texto é um rascunho feito a partir das suas anotações: leia, edite e assuma como seu. Confira as referências antes de entregar.</div>
@@ -78,9 +80,9 @@ function parseT(s){const[a,b]=s.split(':').map(Number);return a*60+b}
 function parseD(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 function isoD(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function weekKey(d){const x=new Date(d);const dow=(x.getDay()+6)%7;x.setDate(x.getDate()-dow);return isoD(x)}
-// cfg: total, perDay, maxDay(6), maxWeek(30), start(YYYY-MM-DD), time('HH:MM'), weekdays[0-6 Sun..Sat], skip[ISO], activities[{name,hours}]
+// cfg: total, perDay, minDay(0), maxDay(6), maxWeek(30), start, time, weekdays, skip[ISO], activities[{name,hours}]
 function calc(cfg){
-  const maxDay=cfg.maxDay||6, maxWeek=cfg.maxWeek||30;
+  const maxDay=cfg.maxDay||6, maxWeek=cfg.maxWeek||30, minDay=cfg.minDay||0;
   const perDay=Math.min(cfg.perDay,maxDay);
   const warnings=[];
   if(cfg.perDay>maxDay) warnings.push('Horas por dia reduzidas para o limite de '+maxDay+' h.');
@@ -88,40 +90,50 @@ function calc(cfg){
   const acts=(cfg.activities&&cfg.activities.length?cfg.activities:[{name:'Estágio',hours:cfg.total}]).map(a=>({name:a.name,left:a.hours}));
   const sumActs=acts.reduce((s,a)=>s+a.left,0);
   if(Math.abs(sumActs-cfg.total)>1e-9) warnings.push('A soma das atividades ('+sumActs+' h) é diferente da carga total ('+cfg.total+' h).');
-  let left=cfg.total, d=parseD(cfg.start), days=[], weekHours={}, guard=0, ai=0;
+  let left=cfg.total, d=parseD(cfg.start), slots=[], weekHours={}, guard=0;
   while(left>1e-9 && guard++<3000){
     const ok=cfg.weekdays.includes(d.getDay())&&!skip.has(isoD(d));
     if(ok){
       const wk=weekKey(d); const used=weekHours[wk]||0;
       const h=Math.min(perDay,left,maxWeek-used);
-      if(h>1e-9){
-        weekHours[wk]=used+h; left-=h;
-        const rows=[]; let need=h;
-        while(need>1e-9&&ai<acts.length){
-          const t=Math.min(need,acts[ai].left);
-          if(t>0){rows.push({name:acts[ai].name,hours:t});acts[ai].left-=t;need-=t}
-          if(acts[ai].left<=1e-9)ai++;
-        }
-        const s=parseT(cfg.time);
-        days.push({date:new Date(d),hours:h,start:fmtH(s),end:fmtH(s+Math.round(h*60)),rows});
-      }
+      if(h>1e-9){weekHours[wk]=used+h; left-=h; slots.push({date:new Date(d),hours:h})}
     }
     d.setDate(d.getDate()+1);
   }
+  // minimo por dia: se o ultimo dia ficou menor, puxa horas do dia anterior
+  if(minDay>0 && slots.length>1){
+    const last=slots[slots.length-1], prev=slots[slots.length-2];
+    if(last.hours<minDay-1e-9){
+      const need=minDay-last.hours;
+      if(prev.hours-need>=minDay-1e-9){prev.hours-=need;last.hours+=need;
+        warnings.push('Para respeitar o mínimo de '+minDay+' h por dia, o último dia ficou com '+last.hours+' h e o dia anterior com '+prev.hours+' h.')}
+      else warnings.push('Não foi possível respeitar o mínimo de '+minDay+' h no último dia. Ajuste as horas por dia.');
+    }
+  }
+  let ai=0; const days=slots.map(sl=>{
+    const rows=[]; let need=sl.hours;
+    while(need>1e-9&&ai<acts.length){
+      const t=Math.min(need,acts[ai].left);
+      if(t>0){rows.push({name:acts[ai].name,hours:t});acts[ai].left-=t;need-=t}
+      if(acts[ai].left<=1e-9)ai++;
+    }
+    const st=parseT(cfg.time);
+    return {date:sl.date,hours:sl.hours,start:fmtH(st),end:fmtH(st+Math.round(sl.hours*60)),rows};
+  });
   const weeks={};days.forEach(x=>{const k=weekKey(x.date);weeks[k]=(weeks[k]||0)+x.hours});
   const last=days[days.length-1];
   const partial=days.filter(x=>x.hours<perDay);
   if(partial.length) warnings.push('Dia(s) com carga menor que '+perDay+' h: '+partial.map(x=>fmtDate(x.date)+' ('+x.hours+' h, '+x.start+' às '+x.end+')').join('; ')+'.');
-  return {days,weeks,warnings,perDay,total:cfg.total,
-    first:days[0],last,count:days.length};
+  return {days,weeks,warnings,perDay,total:cfg.total,first:days[0],last,count:days.length};
 }
-
 const PRESETS={
- "UNIGRANDE":{"Alfabetização e Ciclo Complementar (150 h)":{total:150,acts:[["Alfabetização",75],["Ciclo complementar",75]]}},
+ "UNIGRANDE":{"Alfabetização e Ciclo Complementar (150 h)":{total:150,min:2,acts:[["Alfabetização (1º ao 3º ano)",75],["Ciclo complementar (4º e 5º ano)",75]],nota:"Regras UNIGRANDE: de 2 a 6 h por dia, até 30 h por semana, sem fins de semana, feriados, recessos e férias. Horas fora dessa regra são descontadas."}},
  "UNIFACCAMP":{"Educação Infantil (155 h)":{total:155,acts:[["Observação",55],["Participação",30],["Regência",30],["Plano de aula",15],["Relatório",25]]},
    "Gestão escolar (60 h)":{total:60,acts:[["Observação",20],["Participação",30],["Regência",10]]},
    "Espaço não escolar (20 h)":{total:20,acts:[["Observação",15],["Relatório",5]]}},
- "Anhanguera / Unopar (a confirmar)":{"Observação do ambiente escolar (40 h)":{total:40,acts:[["Estágio de observação",40]]}},
+ "Anhanguera / Unopar":{"Observação do ambiente escolar (40 h)":{total:40,acts:[["Atividades 1 a 6 do Plano de Trabalho",40]],nota:"Divisão por atividade ainda a confirmar com o Portfólio oficial. Regra: máximo 6 h por dia e 30 h por semana; a ficha deve bater com as horas cadastradas no sistema."}},
+ "Claro Educacional":{"Estágio supervisionado (Pedagogia)":{total:100,acts:[["Estágio",100]],nota:"Carga horária conforme o seu curso. Ajuste o total."}},
+ "FIPEMIG":{"TCC (sem estágio)":{total:100,acts:[["Estágio",100]],nota:"Modelo de TCC da FIPEMIG disponível na etapa 4."}},
  "Outra instituição":{"Personalizado":{total:100,acts:[["Estágio",100]]}}
 };
 const $=i=>document.getElementById(i);
@@ -136,16 +148,17 @@ function addAct(n,h){const d=document.createElement('div');d.className='act';
  d.innerHTML=`<input class="an" value="${n}" aria-label="Atividade"><input class="ah" type="number" min="0" step="0.5" value="${h}" aria-label="Horas"><button type="button" class="ghost" aria-label="Remover">x</button>`;
  d.querySelector('button').onclick=()=>{d.remove();run()};d.addEventListener('input',()=>{syncTotal();run()});$('acts').appendChild(d)}
 function applyPreset(){const p=PRESETS[$('inst').value][$('tipo').value];$('total').value=p.total;$('acts').innerHTML='';p.acts.forEach(a=>addAct(a[0],a[1]));
- $('presetnote').textContent=$('inst').value.includes('confirmar')?'Divisão por atividade ainda a confirmar com o Portfólio oficial.':'';run()}
+ $('minday').value=p.min||0;$('presetnote').textContent=p.nota||'';run()}
 function syncTotal(){const s=[...document.querySelectorAll('.ah')].reduce((a,e)=>a+(+e.value||0),0);if(s>0)$('total').value=s}
-function skipList(){return $('skip').value.split(/\n|,/).map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?`${m[3]}-${pad(+m[2])}-${pad(+m[1])}`:null}).filter(Boolean)}
+function feriados(){if(!$('nfer').checked||!$('start').value)return[];const y=+$('start').value.slice(0,4),o=[];for(let a=y;a<=y+1;a++)['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25'].forEach(m=>o.push(a+'-'+m));return o}
+function skipList(){return feriados().concat( $('skip').value.split(/\n|,/).map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?`${m[3]}-${pad(+m[2])}-${pad(+m[1])}`:null}).filter(Boolean))}
 let lastText='';
 function run(){
  const wds=[0,1,2,3,4,5,6].filter(n=>$('wd'+n).checked);
  const acts=[...document.querySelectorAll('.act')].map(d=>({name:d.querySelector('.an').value||'Atividade',hours:+d.querySelector('.ah').value||0})).filter(a=>a.hours>0);
  const w=$('warn');w.innerHTML='';
  if(!$('start').value||!wds.length||!(+$('total').value>0)){$('sum').textContent='Preencha data de início, dias da semana e carga total.';$('rows').innerHTML='';return}
- const r=calc({total:+$('total').value,perDay:+$('perday').value,start:$('start').value,time:$('time').value||'07:00',weekdays:wds,skip:skipList(),activities:acts});
+ const r=calc({total:+$('total').value,perDay:+$('perday').value,start:$('start').value,time:$('time').value||'07:00',weekdays:wds,skip:skipList(),activities:acts,minDay:+$('minday').value||0});
  r.warnings.forEach(x=>{const p=document.createElement('div');p.className='warn';p.textContent=x;w.appendChild(p)});
  const mx=Math.max(...Object.values(r.weeks));
  const dias=wds.map(n=>DNL[n]).join(', ');
@@ -155,7 +168,7 @@ function run(){
 }
 function parseISO(s){const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)}
 $('inst').onchange=fillTipos;$('tipo').onchange=applyPreset;
-['total','perday','start','time','skip'].forEach(i=>$(i).addEventListener('input',run));
+['total','perday','minday','start','time','skip','nfer'].forEach(i=>$(i).addEventListener('input',run));
 document.querySelectorAll('#wd input').forEach(e=>e.addEventListener('change',run));
 $('addact').onclick=()=>{addAct('Nova atividade',0)};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lastText);$('cmsg').textContent='Copiado.'}catch(e){$('cmsg').textContent='Selecione o texto e copie.'}};
@@ -184,6 +197,42 @@ const SECS={
   ["Considerações finais","responda ao problema de pesquisa e aponte limites e caminhos futuros"],
   ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]]
 };
+SECS["Prática pedagógica (projeto de ensino)"]=[
+  ["Introdução","apresente o tema, a dificuldade de aprendizagem escolhida e o objeto de conhecimento da BNCC trabalhado"],
+  ["Justificativa","explique por que o tema importa para a turma e para a formação do professor"],
+  ["Objetivos","objetivo geral e objetivos específicos, com verbos no infinitivo"],
+  ["Conteúdos","conteúdos organizados em subtópicos, ligados ao objeto de conhecimento"],
+  ["Metodologias","estratégias e passo a passo das aulas, com uso da BNCC"],
+  ["Recursos didáticos","materiais e recursos necessários, em texto corrido"],
+  ["Cronograma","distribuição das aulas por semana ou encontro, em texto corrido"],
+  ["Avaliação","como a aprendizagem será observada e avaliada, com critérios"],
+  ["Implementação e reflexão","como o projeto seria aplicado e possíveis desafios e soluções"],
+  ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]];
+const INST_SECS={
+ "UNIGRANDE|Estágio supervisionado":[
+  ["Caracterização da escola","nome, localização, território do entorno, estrutura física, número de turmas e profissionais, só com dados das anotações"],
+  ["Análise da alfabetização e dos anos iniciais e da sua organização pedagógica","rotina, princípios pedagógicos e intervenções, materiais, uso dos espaços, momentos coletivos e relação família e escola, como texto dissertativo reflexivo"],
+  ["Análise do planejamento e da regência realizada","como planejou a aula (objetivos, começo, meio e encerramento), como foi a regência e os desafios, com apoio da BNCC"],
+  ["Reflexões finais","aprendizagens do estágio e relação com a formação docente"],
+  ["Referências bibliográficas","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]],
+ "Anhanguera / Unopar|Projeto de extensão":[
+  ["Atividade realizada","o que foi feito, quando e como, em primeira pessoa"],
+  ["Local de realização da atividade extensionista","onde ocorreu e como é o local"],
+  ["Público-alvo","quem participou, faixa etária e quantidade aproximada"],
+  ["Situação identificada na comunidade","o que foi observado antes da ação e que motivou o projeto"],
+  ["Cronograma da ação","fases de planejamento, execução e avaliação, com datas e tempo de cada atividade em horas, em texto corrido"],
+  ["Autoavaliação da atividade","o que deu certo, o que dificultou e o que mudaria"],
+  ["Percepção sobre as atividades de extensão realizadas","o que a experiência representou para a formação e para a comunidade"]],
+ "FIPEMIG|TCC":[
+  ["Resumo","resumo de um parágrafo com tema, objetivo, método e conclusão, e uma linha final de palavras-chave"],
+  ["Introdução","tema, justificativa, objetivos e organização do trabalho"],
+  ["Referencial teórico","subtópicos numerados 2.1, 2.2, 2.3, com citações indiretas"],
+  ["Procedimentos metodológicos","definição do tema, levantamento de fontes, seleção e análise, síntese, conforme as anotações"],
+  ["Apresentação e discussão dos resultados","desafios e estratégias encontrados, com subtópicos 4.1, 4.2"],
+  ["Considerações finais","retome objetivos e responda ao problema"],
+  ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]]
+};
+function secsFor(tipo){return INST_SECS[$('inst').value+'|'+tipo]||SECS[tipo]}
 const G={secs:[],ctl:null};
 function clean(t){return t.replace(/\*\*|__|^#+\s*/gm,'').replace(/—/g,',').replace(/\n{3,}/g,'\n\n').trim()}
 function gprompt(i,list,ctx,prev){
@@ -202,7 +251,7 @@ Carga horária e período: ${ctx.carga}
 ANOTAÇÕES REAIS DO ESTUDANTE (única fonte de fatos sobre a experiência)
 ${ctx.notas||'(nenhuma anotação enviada)'}
 
-SEÇÕES DO TRABALHO: ${list.map(s=>s[0]).join(' | ')}
+SEÇÕES DO TRABALHO: ${list.map(s=>s[0]).join(' | ')}\nEstrutura e normas conforme o modelo de ${ctx.inst}.
 ${prev?`TRECHO JÁ ESCRITO NAS SEÇÕES ANTERIORES (para manter coerência, sem repetir):\n${prev}\n`:''}
 O QUE ESCREVER NESTA SEÇÃO: ${guia}
 
@@ -221,7 +270,7 @@ async function gerar(){
  if(!tema){setMsg('Digite o tema.');return}
  const sample=await claude.use('sample');
  if(!sample){setMsg('A geração só funciona aqui dentro do Claude, com sua conta.');return}
- const tipo=$('gtipo').value,list=SECS[tipo];
+ const tipo=$('gtipo').value,list=secsFor(tipo);
  const ctx={tipo,inst:$('inst').value,etapaEst:tipo==='Estágio supervisionado'?$('tipo').value:'',curso:$('gcurso').value,tema,nivel:$('gnivel').value,escola:$('gescola').value,
   notas:$('gnotas').value.trim(),carga:tipo==='Estágio supervisionado'?($('total').value+' h, de '+(lastText.match(/Período: (.*)/)||[0,'período a definir'])[1]):'a definir',
   tam:'entre 150 e 350 palavras'};
@@ -252,7 +301,7 @@ $('gdl').onclick=async()=>{
   const D=window.docx,F='Times New Roman';
   const run=(t,o={})=>new D.TextRun({text:t,font:F,size:24,...o});
   const cen=(t,o={})=>new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{after:240},children:[run(t,o)]});
-  const kids=[cen($('inst').value.toUpperCase(),{bold:true}),cen(($('gcurso').value||'').toUpperCase()),cen(''),cen(''),cen($('gnome').value.toUpperCase()),cen(''),cen(''),cen(''),cen($('gtema').value.toUpperCase(),{bold:true}),cen(''),cen(''),cen(''),cen(''),cen(''),cen($('glocal').value),cen(String(new Date().getFullYear()))];
+  const kids=[cen($('inst').value.toUpperCase(),{bold:true}),cen(($('gcurso').value||'').toUpperCase()),cen(''),cen(''),cen($('gnome').value.toUpperCase()),cen(($('gmat').value?'MATRÍCULA: '+$('gmat').value:'')),cen(($('gpolo').value?'POLO: '+$('gpolo').value:'')),cen(''),cen($('gtema').value.toUpperCase(),{bold:true}),cen(''),cen(''),cen(''),cen(''),cen(''),cen($('glocal').value),cen(String(new Date().getFullYear()))];
   G.secs.forEach((s,i)=>{
    kids.push(new D.Paragraph({pageBreakBefore:i===0,spacing:{before:240,after:240,line:360},children:[run((i+1)+' '+s.title.toUpperCase(),{bold:true})]}));
    s.el.textContent.split(/\n\s*\n/).filter(p=>p.trim()).forEach(p=>{
