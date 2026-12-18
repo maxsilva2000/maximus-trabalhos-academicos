@@ -61,7 +61,8 @@ table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:7px 6px
 <div><label for="gnivel">Etapa ou público</label><input id="gnivel" placeholder="Ex.: 3º ano do Ensino Fundamental"></div></div>
 <label for="gtema">Tema</label><input id="gtema" placeholder="Ex.: Alfabetização de alunos com deficiência">
 <div class="g2"><div><label for="gnome">Seu nome</label><input id="gnome"></div><div><label for="gcurso">Curso</label><input id="gcurso" placeholder="Pedagogia"></div>
-<div><label for="gmat">Matrícula ou RA</label><input id="gmat"></div><div><label for="gpolo">Polo</label><input id="gpolo"></div><div><label for="glocal">Cidade</label><input id="glocal"></div><div><label for="gescola">Escola ou local</label><input id="gescola"></div></div>
+<div><label for="gmat">Matrícula ou RA</label><input id="gmat"></div><div><label for="gpolo">Polo</label><input id="gpolo"></div><div><label for="gorient">Orientador ou tutor (opcional)</label><input id="gorient"></div><div><label for="gdisc">Disciplina (opcional)</label><input id="gdisc"></div><div><label for="glocal">Cidade</label><input id="glocal"></div><div><label for="gescola">Escola ou local</label><input id="gescola"></div></div>
+<div id="codebox" hidden><label for="gcode">Código de acesso</label><input id="gcode" autocomplete="off"></div>
 <label for="gnotas">Suas anotações reais (o que você viu, fez, ouviu, datas, conversas)</label>
 <textarea id="gnotas" rows="6" placeholder="Quanto mais detalhe real, mais o texto fica específico e com a sua cara. O app não inventa fatos: onde faltar dado, ele deixa [COMPLETAR]."></textarea>
 <div class="note">A instituição e o tipo de estágio vêm da etapa 1. O texto é um rascunho feito a partir das suas anotações: leia, edite e assuma como seu. Confira as referências antes de entregar.</div>
@@ -69,7 +70,7 @@ table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{padding:7px 6px
 </section>
 <section class="card" id="outcard" hidden><h2>Trabalho gerado</h2><div class="note" id="gcount"></div>
 <div id="doc"></div>
-<div style="margin-top:10px"><button id="gcopy" type="button">Copiar texto</button> <button id="gdl" type="button" class="ghost">Baixar em Word (.docx)</button> <span class="note" id="gdmsg"></span></div></section>
+<div style="margin-top:10px"><button id="gcopy" type="button">Copiar texto</button> <button id="gdl" type="button" class="ghost">Baixar Word (.docx)</button> <button id="gpdf" type="button" class="ghost">Baixar PDF</button> <span class="note" id="gdmsg"></span></div></section>
 <style>.sec h3{font-size:.95rem;margin:14px 0 4px;text-transform:uppercase}.sec .body{white-space:pre-wrap;border:1px solid var(--br);border-radius:10px;padding:10px;min-height:40px;font-family:'Times New Roman',serif;line-height:1.6;text-align:justify}[hidden]{display:none!important}</style>
 </main>
 <script>
@@ -233,8 +234,21 @@ const INST_SECS={
   ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]]
 };
 function secsFor(tipo){return INST_SECS[$('inst').value+'|'+tipo]||SECS[tipo]}
+
+const cuse=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const API_URL='';  // endereco do Worker (ver worker/README.md). Vazio = so funciona dentro do Claude.
 const G={secs:[],ctl:null};
-function clean(t){return t.replace(/\*\*|__|^#+\s*/gm,'').replace(/—/g,',').replace(/\n{3,}/g,'\n\n').trim()}
+const UNNUM=/^(resumo|referências)/i;
+function clean(t){
+ t=t.replace(/\r/g,'').replace(/```[\s\S]*?```/g,'');
+ t=t.replace(/\*\*|__|`/g,'').replace(/^#{1,6}\s*/gm,'').replace(/^\s*[\*\-•]\s+/gm,'').replace(/^\s*\d+[\.\)]\s+(?=[A-ZÁÉÍÓÚ])/gm,'');
+ t=t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'');
+ t=t.replace(/[—–]/g,',').replace(/\s+,/g,',');
+ t=t.split('\n').filter((l,i)=>!(i<2&&/^(claro|certo|com certeza|aqui está|aqui vai|segue|a seguir|perfeito|ok)\b.*[:!]\s*$/i.test(l.trim()))).join('\n');
+ t=t.replace(/\n?\s*(se (você )?(desejar|quiser|precisar)|posso (também )?(ajustar|ajudar)|espero que|fico à disposição)[^\n]*$/i,'');
+ t=t.replace(/\b[Cc]omo (uma )?(IA|inteligência artificial|modelo de linguagem)[^.]*\./g,'');
+ return t.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+}
 function gprompt(i,list,ctx,prev){
  const [nome,guia]=list[i];
  return `Você é um redator acadêmico brasileiro ajudando um estudante a escrever o rascunho de uma seção do seu trabalho. Escreva APENAS o texto da seção "${nome}".
@@ -264,54 +278,145 @@ REGRAS
 - Não use travessão. Não use markdown, asteriscos, nem títulos dentro do texto. Parágrafos separados por linha em branco.
 - Tamanho: ${ctx.tam}.`
 }
+
 function setMsg(t){$('gmsg').textContent=t}
+async function callModel(prompt,onText){
+ const sample=await cuse('sample');
+ if(sample){const r=await sample(prompt,{modelTier:'default',signal:G.ctl.signal,cache:false,onText:({text})=>onText(text)});return r.text}
+ if(!API_URL)throw {code:'sem_servidor'};
+ const r=await fetch(API_URL,{method:'POST',signal:G.ctl.signal,headers:{'content-type':'application/json','x-access-code':$('gcode').value.trim()},body:JSON.stringify({prompt})});
+ if(!r.ok){const e=await r.json().catch(()=>({}));throw {code:'api',message:e.error||('Erro '+r.status)}}
+ const j=await r.json();return j.text
+}
 async function gerar(){
  const tema=$('gtema').value.trim();
  if(!tema){setMsg('Digite o tema.');return}
- const sample=await claude.use('sample');
- if(!sample){setMsg('A geração só funciona aqui dentro do Claude, com sua conta.');return}
  const tipo=$('gtipo').value,list=secsFor(tipo);
  const ctx={tipo,inst:$('inst').value,etapaEst:tipo==='Estágio supervisionado'?$('tipo').value:'',curso:$('gcurso').value,tema,nivel:$('gnivel').value,escola:$('gescola').value,
-  notas:$('gnotas').value.trim(),carga:tipo==='Estágio supervisionado'?($('total').value+' h, de '+(lastText.match(/Período: (.*)/)||[0,'período a definir'])[1]):'a definir',
-  tam:'entre 150 e 350 palavras'};
+  notas:$('gnotas').value.trim(),carga:tipo==='Estágio supervisionado'?($('total').value+' h, de '+(lastText.match(/Período: (.*)/)||[0,'período a definir'])[1]):'a definir',tam:'entre 150 e 350 palavras'};
  G.secs=[];$('doc').innerHTML='';$('outcard').hidden=false;$('gen').disabled=true;$('stop').hidden=false;
  G.ctl=new AbortController();let prev='';
  try{
   for(let i=0;i<list.length;i++){
    setMsg(`Escrevendo ${i+1} de ${list.length}: ${list[i][0]}`);
-   const s=document.createElement('div');s.className='sec';const h=document.createElement('h3');h.textContent=(i+1)+' '+list[i][0];
+   const s=document.createElement('div');s.className='sec';const h=document.createElement('h3');
+   const num=UNNUM.test(list[i][0])?'':(G.secs.filter(x=>!UNNUM.test(x.title)).length+1)+' ';h.textContent=num+list[i][0];
    const b=document.createElement('div');b.className='body';b.contentEditable='true';s.append(h,b);$('doc').appendChild(s);
-   const r=await sample(gprompt(i,list,ctx,prev),{modelTier:'default',signal:G.ctl.signal,cache:false,onText:({text})=>{b.textContent=text}});
-   const t=clean(r.text);b.textContent=t;G.secs.push({title:list[i][0],el:b});
-   if(list[i][0]!=='Referências')prev=(prev+'\n'+t).slice(-1800);
+   const txt=await callModel(gprompt(i,list,ctx,prev),t=>{b.textContent=t});
+   const t=clean(txt);b.textContent=t;G.secs.push({title:list[i][0],num:num.trim(),el:b});
+   if(!/^referências/i.test(list[i][0]))prev=(prev+'\n'+t).slice(-1800);
   }
   setMsg('Pronto. Leia, edite os trechos e confira as referências.');
- }catch(e){setMsg(e&&e.code==='not_granted'?'Permissão negada.':(e&&e.name==='AbortError')?'Parado.':'Não foi possível gerar agora. Tente de novo.')}
+ }catch(e){setMsg(e&&e.code==='sem_servidor'?'Fora do Claude, o gerador precisa do servidor do Máximus (ver README).':e&&e.code==='not_granted'?'Permissão negada.':(e&&e.name==='AbortError')?'Parado.':'Não foi possível gerar agora: '+((e&&e.message)||'tente de novo')+'.')}
  $('gen').disabled=false;$('stop').hidden=true;contaPend();
 }
-function contaPend(){const t=G.secs.map(s=>s.el.textContent).join(' ');const n=(t.match(/\[(COMPLETAR|CONFERIR)[^\]]*\]/g)||[]).length;$('gcount').textContent=n?`${n} ponto(s) marcados com [COMPLETAR] ou [CONFERIR]: preencha com seus dados reais antes de entregar.`:''}
-function fullText(){return G.secs.map((s,i)=>(i+1)+' '+s.title.toUpperCase()+'\n\n'+s.el.textContent).join('\n\n')}
+function pend(){return G.secs.map(s=>s.el.textContent).join(' ').match(/\[(COMPLETAR|CONFERIR)[^\]]*\]/g)||[]}
+function contaPend(){const n=pend().length;$('gcount').textContent=n?`${n} ponto(s) com [COMPLETAR] ou [CONFERIR]. Preencha com seus dados reais: a exportação só libera sem pendências.`:''}
+function fullText(){return G.secs.map(s=>(s.num?s.num+' ':'')+s.title.toUpperCase()+'\n\n'+s.el.textContent).join('\n\n')}
+function loadLib(src,test){return test()?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function dados(){
+ const tipo=$('gtipo').value,inst=$('inst').value;
+ const unig=inst==='UNIGRANDE'&&tipo==='Estágio supervisionado';
+ return {tipo,inst,unig,instProp:{'UNIGRANDE':'do Centro Universitário UNIGRANDE','Anhanguera / Unopar':'da Universidade Anhanguera','Claro Educacional':'da Claro Educacional','FIPEMIG':'da FIPEMIG'}[inst]||('de '+inst),
+  instNome:({'UNIGRANDE':'CENTRO UNIVERSITÁRIO UNIGRANDE','Anhanguera / Unopar':'UNIVERSIDADE ANHANGUERA','Claro Educacional':'CLARO EDUCACIONAL','FIPEMIG':'FIPEMIG'}[inst]||inst).toUpperCase(),
+  etapa:$('tipo').value.replace(/\s*\(.*\)\s*$/,''),
+  nome:$('gnome').value.trim(),curso:$('gcurso').value.trim(),tema:$('gtema').value.trim(),local:$('glocal').value.trim(),ano:String(new Date().getFullYear()),
+  mat:$('gmat').value.trim(),polo:$('gpolo').value.trim(),orient:$('gorient').value.trim(),disc:$('gdisc').value.trim()};
+}
+function natureza(d){
+ const alvo={'Estágio supervisionado':'Relatório de estágio','Projeto de extensão':'Relatório de atividades extensionistas','TCC':'Trabalho de conclusão de curso','Prática pedagógica (projeto de ensino)':'Trabalho'}[d.tipo];
+ return alvo+' apresentado ao curso de '+(d.curso||'[curso]')+' '+d.instProp+(d.disc?', na disciplina '+d.disc:'')+', como requisito parcial para avaliação.';
+}
+function checkExport(){
+ if(!G.secs.length){$('gdmsg').textContent='Gere o trabalho primeiro.';return false}
+ const n=pend().length;if(n){$('gdmsg').textContent=`Ainda há ${n} ponto(s) com [COMPLETAR] ou [CONFERIR]. Resolva antes de exportar.`;return false}
+ if(!$('gnome').value.trim()||!$('gcurso').value.trim()||!$('glocal').value.trim()){$('gdmsg').textContent='Preencha nome, curso e cidade para a capa.';return false}
+ return true;
+}
+async function saveFile(name,data){
+ const dl=await cuse('downloads');
+ if(!dl){try{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('gdmsg').textContent='Arquivo gerado.'}catch(e){$('gdmsg').textContent='Não foi possível baixar. Use Copiar texto.'}return}
+ try{await dl.save({filename:name,data});$('gdmsg').textContent='Arquivo salvo.'}catch(e){$('gdmsg').textContent=(e&&e.code==='declined')?'Cancelado.':'Não foi possível salvar o arquivo.'}
+}
+async function exportDocx(){
+ if(!checkExport())return;const d=dados();
+ try{
+  await loadLib('https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js',()=>window.docx);
+  const D=window.docx,F='Times New Roman';
+  const run=(t,o={})=>new D.TextRun({text:t,font:F,size:24,...o});
+  const cen=(t,o={},sp=240)=>new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{after:sp,line:360},children:[run(t,o)]});
+  const blank=n=>Array.from({length:n},()=>cen(''));
+  const capa=d.unig?[cen(d.instNome,{bold:true}),cen('CURSO: '+(d.curso||'PEDAGOGIA').toUpperCase()),...blank(6),cen('ESTÁGIO SUPERVISIONADO: '+d.etapa.toUpperCase(),{bold:true}),cen('Relatório Reflexivo'),...blank(2),
+     new D.Paragraph({alignment:D.AlignmentType.RIGHT,children:[run(d.nome.toUpperCase())]}),new D.Paragraph({alignment:D.AlignmentType.RIGHT,children:[run('MATRÍCULA: '+d.mat)]}),new D.Paragraph({alignment:D.AlignmentType.RIGHT,children:[run('POLO: '+d.polo)]}),...blank(4),cen(d.local.toUpperCase()+'-'+d.ano,{size:28})]
+   :[cen(d.instNome,{bold:true}),cen(d.curso.toUpperCase()),...blank(2),cen(d.nome.toUpperCase()),...blank(5),cen(d.tema.toUpperCase(),{bold:true}),...blank(6),cen(d.local),cen(d.ano)];
+  const rosto=[cen(d.nome.toUpperCase()),...blank(5),cen(d.tema.toUpperCase(),{bold:true}),...blank(2),
+    new D.Paragraph({indent:{left:4252},alignment:D.AlignmentType.JUSTIFIED,spacing:{line:240,after:240},children:[run(natureza(d),{size:20})]}),
+    ...(d.orient?[new D.Paragraph({indent:{left:4252},spacing:{line:240},children:[run('Orientador(a): '+d.orient,{size:20})]})]:[]),...blank(4),cen(d.local),cen(d.ano)];
+  const sumario=[cen('SUMÁRIO',{bold:true}),new D.TableOfContents('Sumário',{hyperlink:true,headingStyleRange:'1-1'})];
+  const body=[];
+  G.secs.forEach(s=>{
+   const ref=/^referências/i.test(s.title);
+   body.push(new D.Paragraph({heading:D.HeadingLevel.HEADING_1,pageBreakBefore:false,alignment:ref||/^resumo/i.test(s.title)?D.AlignmentType.CENTER:D.AlignmentType.LEFT,children:[run((s.num?s.num+' ':'')+s.title.toUpperCase(),{bold:true})]}));
+   let paras=s.el.textContent.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
+   if(ref)paras=s.el.textContent.split(/\n/).map(p=>p.trim()).filter(Boolean);
+   paras.forEach(p=>body.push(new D.Paragraph({alignment:ref?D.AlignmentType.LEFT:D.AlignmentType.JUSTIFIED,indent:ref?undefined:{firstLine:709},spacing:{line:ref?240:360,after:ref?240:0},children:[run(p.replace(/\n/g,' '))]})))});
+  const pg={size:{width:11906,height:16838},margin:{top:1701,left:1701,bottom:1134,right:1134,header:1134}};
+  const doc=new D.Document({creator:d.nome,lastModifiedBy:d.nome,title:d.tema,description:'',features:{updateFields:true},
+   styles:{paragraphStyles:[{id:'Heading1',name:'Heading 1',basedOn:'Normal',next:'Normal',quickFormat:true,run:{font:F,size:24,bold:true,color:'000000'},paragraph:{spacing:{before:360,after:240,line:360}}}]},
+   sections:[
+    {properties:{page:pg},children:capa},
+    {properties:{type:D.SectionType.NEXT_PAGE,page:pg},children:rosto},
+    {properties:{type:D.SectionType.NEXT_PAGE,page:pg},children:sumario},
+    {properties:{type:D.SectionType.NEXT_PAGE,page:{...pg,pageNumbers:{start:4}}},
+     headers:{default:new D.Header({children:[new D.Paragraph({alignment:D.AlignmentType.RIGHT,children:[new D.TextRun({children:[D.PageNumber.CURRENT],font:F,size:24})]})]})},children:body}]});
+  await saveFile('trabalho-academico.docx',await D.Packer.toBlob(doc));
+ }catch(e){$('gdmsg').textContent='Não consegui montar o Word. Use Copiar texto.'}
+}
+async function exportPdf(){
+ if(!checkExport())return;const d=dados();
+ try{
+  await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);
+  const doc=new window.jspdf.jsPDF({unit:'cm',format:'a4'});
+  doc.setProperties({title:d.tema,author:d.nome,creator:d.nome,subject:d.tipo});
+  const M={t:3,l:3,b:2,r:2},W=21-M.l-M.r,LH=0.635,SH=0.423;let y=M.t;
+  const font=(st)=>doc.setFont('times',st||'normal');const size=n=>doc.setFontSize(n);
+  const center=(t,yy,st,sz)=>{font(st);size(sz||12);doc.text(t,10.5+(M.l-M.r)/2,yy,{align:'center'})};
+  // capa
+  if(d.unig){center(d.instNome,M.t,'bold');center('CURSO: '+(d.curso||'PEDAGOGIA').toUpperCase(),M.t+0.8);center('ESTÁGIO SUPERVISIONADO: '+d.etapa.toUpperCase(),13,'bold');center('Relatório Reflexivo',14);
+   font();size(12);[d.nome.toUpperCase(),'MATRÍCULA: '+d.mat,'POLO: '+d.polo].forEach((t,i)=>doc.text(t,21-M.r,16+i*0.7,{align:'right'}));center(d.local.toUpperCase()+'-'+d.ano,27.5,'normal',14)}
+  else{center(d.instNome,M.t,'bold');center(d.curso.toUpperCase(),M.t+0.8);center(d.nome.toUpperCase(),8);center(d.tema.toUpperCase(),14,'bold');center(d.local,26.5);center(d.ano,27.3)}
+  // folha de rosto
+  doc.addPage();center(d.nome.toUpperCase(),M.t);center(d.tema.toUpperCase(),12,'bold');
+  font();size(10);const nat=doc.splitTextToSize(natureza(d),W/2);doc.text(nat,M.l+W/2,16);if(d.orient)doc.text('Orientador(a): '+d.orient,M.l+W/2,16+nat.length*0.45+0.5);
+  center(d.local,26.5);center(d.ano,27.3);
+  // reserva do sumario
+  doc.addPage();const tocPage=doc.getNumberOfPages();
+  doc.addPage();y=M.t;const toc=[];
+  const room=n=>{if(y+n>29.7-M.b){doc.addPage();y=M.t}};
+  const wrap=(txt,first,w)=>{const words=txt.split(/\s+/).filter(Boolean),out=[];let cur='',lim=first;words.forEach(wd=>{const t=cur?cur+' '+wd:wd;if(doc.getTextWidth(t)>lim&&cur){out.push(cur);cur=wd;lim=w}else cur=t});if(cur)out.push(cur);return out};
+  const para=(txt,indent,lh,just)=>{font();size(12);const ls=wrap(txt,W-indent,W);ls.forEach((l,i)=>{room(lh);const x=M.l+(i===0?indent:0),w=W-(i===0?indent:0);
+    if(just&&i<ls.length-1)doc.text(l,x,y+SH,{align:'justify',maxWidth:w});else doc.text(l,x,y+SH);y+=lh})};
+  G.secs.forEach(s=>{
+   const ref=/^referências/i.test(s.title),mid=ref||/^resumo/i.test(s.title);
+   const title=(s.num?s.num+' ':'')+s.title.toUpperCase();room(LH*3);y+=0.3;
+   toc.push([title,doc.getNumberOfPages()]);font('bold');size(12);
+   if(mid)doc.text(title,10.5+(M.l-M.r)/2,y+SH,{align:'center'});else doc.text(title,M.l,y+SH);y+=LH*1.5;
+   const paras=ref?s.el.textContent.split(/\n/):s.el.textContent.split(/\n\s*\n/);
+   paras.map(p=>p.trim()).filter(Boolean).forEach(p=>ref?para(p,0,0.53,false):para(p.replace(/\n/g,' '),1.25,LH,true));
+   if(ref)y+=0;});
+  // sumario
+  doc.setPage(tocPage);center('SUMÁRIO',M.t,'bold');let ty=M.t+1.4;font();size(12);
+  toc.forEach(([t,p])=>{const num=String(p),nw=doc.getTextWidth(num),tw=doc.getTextWidth(t+' ');let dots='';const dw=doc.getTextWidth('.');const n=Math.max(2,Math.floor((W-tw-nw-0.2)/dw));dots='.'.repeat(n);doc.text(t+' '+dots,M.l,ty);doc.text(num,21-M.r,ty,{align:'right'});ty+=0.8});
+  // numeracao a partir da 1a pagina textual (4)
+  const total=doc.getNumberOfPages();for(let i=4;i<=total;i++){doc.setPage(i);font();size(12);doc.text(String(i),21-M.r,2,{align:'right'})}
+  await saveFile('trabalho-academico.pdf',doc.output('blob'));
+ }catch(e){$('gdmsg').textContent='Não consegui montar o PDF.'}
+}
 $('gen').onclick=gerar;$('stop').onclick=()=>G.ctl&&G.ctl.abort();
 $('doc').addEventListener('input',contaPend);
 $('gcopy').onclick=async()=>{try{await navigator.clipboard.writeText(fullText());$('gdmsg').textContent='Copiado.'}catch(e){$('gdmsg').textContent='Selecione e copie o texto.'}};
-$('gdl').onclick=async()=>{
- const dl=await claude.use('downloads');if(!dl){$('gdmsg').textContent='Baixar não está disponível aqui. Use Copiar texto.';return}
- try{
-  if(!window.docx){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-  const D=window.docx,F='Times New Roman';
-  const run=(t,o={})=>new D.TextRun({text:t,font:F,size:24,...o});
-  const cen=(t,o={})=>new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{after:240},children:[run(t,o)]});
-  const kids=[cen($('inst').value.toUpperCase(),{bold:true}),cen(($('gcurso').value||'').toUpperCase()),cen(''),cen(''),cen($('gnome').value.toUpperCase()),cen(($('gmat').value?'MATRÍCULA: '+$('gmat').value:'')),cen(($('gpolo').value?'POLO: '+$('gpolo').value:'')),cen(''),cen($('gtema').value.toUpperCase(),{bold:true}),cen(''),cen(''),cen(''),cen(''),cen(''),cen($('glocal').value),cen(String(new Date().getFullYear()))];
-  G.secs.forEach((s,i)=>{
-   kids.push(new D.Paragraph({pageBreakBefore:i===0,spacing:{before:240,after:240,line:360},children:[run((i+1)+' '+s.title.toUpperCase(),{bold:true})]}));
-   s.el.textContent.split(/\n\s*\n/).filter(p=>p.trim()).forEach(p=>{
-    const ref=s.title==='Referências';
-    kids.push(new D.Paragraph({alignment:ref?D.AlignmentType.LEFT:D.AlignmentType.JUSTIFIED,indent:ref?undefined:{firstLine:709},spacing:{line:ref?240:360,after:ref?240:0},children:[run(p.trim().replace(/\n/g,' '))]}))})});
-  const doc=new D.Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1701,left:1701,bottom:1134,right:1134}}},children:kids}]});
-  const blob=await D.Packer.toBlob(doc);
-  await dl.save({filename:'trabalho-academico.docx',data:blob});$('gdmsg').textContent='Arquivo salvo.';
- }catch(e){$('gdmsg').textContent=(e&&e.code==='declined')?'Cancelado.':'Não consegui montar o Word. Use Copiar texto.'}
-};
+$('gdl').onclick=exportDocx;$('gpdf').onclick=exportPdf;
+cuse('sample').then(s=>{if(!s&&API_URL)$('codebox').hidden=false});
 fillTipos();
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

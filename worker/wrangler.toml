@@ -1,0 +1,13 @@
+name = "maximus-gerador"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Opcional: limite diário por código de acesso (crie com: npx wrangler kv namespace create QUOTA)
+# [[kv_namespaces]]
+# binding = "QUOTA"
+# id = "COLE_O_ID_AQUI"
+
+[vars]
+ALLOWED_ORIGIN = "https://maxsilva2000.github.io"
+DAILY_LIMIT = "60"
+PROVIDERS = "gemini,groq,openrouter"

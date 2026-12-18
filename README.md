@@ -1,7 +1,7 @@
 # Máximus Acadêmico
 
-Calculadora de horas de estágio (limite de 6 h por dia e 30 h por semana) e gerador de rascunho de trabalho acadêmico.
+Calculadora de horas de estágio (máximo de 6 h por dia e 30 h por semana, mínimo por dia quando a faculdade exige) e gerador de rascunho de trabalho acadêmico em ABNT, com saída em Word (.docx) e PDF.
 
-Para publicar: Settings > Pages > Deploy from a branch > main / root.
+Publicação do site: Settings > Pages > Deploy from a branch > main / root.
 
-Observação: o botão "Gerar trabalho" depende do recurso do Claude e não funciona fora dele. Para o app público, o texto precisa ser gerado por um backend (por exemplo Firebase Functions) com chave de API guardada no servidor.
+O botão "Gerar trabalho" precisa do servidor em `worker/` (ver worker/README.md). Sem ele, só funciona dentro do Claude.
