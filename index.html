@@ -443,7 +443,7 @@ ${/^referências/i.test(nome)&&ctx.cites?`- OBRIGATÓRIO: liste EXCLUSIVAMENTE a
 }
 
 
-const FB={apiKey:'',authDomain:'',projectId:'',appId:''};  // config do Firebase (ver worker/README.md)
+const FB={apiKey:'AIzaSyC7XCfYgnYWCe0Sfn4GpY-Pinol4_VtAF8',authDomain:'maximus-trabalhos.firebaseapp.com',projectId:'maximus-trabalhos',appId:'1:682067534405:web:51a58ed1afdae6ece7792c'};  // config do Firebase (ver worker/README.md)
 const AUTH_ON=!!(FB.apiKey&&API_URL);
 const A={auth:null,user:null,sdk:null,credits:0,price:null,admin:false};
 async function token(){return A.user?await A.user.getIdToken():''}
