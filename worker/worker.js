@@ -128,7 +128,7 @@ async function settle(env, payId) {
 async function reconcile(env, uid) {
   const pend = JSON.parse((await env.DB.get('pend:' + uid)) || '[]'), keep = [];
   for (const id of pend) { if (!(await settle(env, id))) keep.push(id); }
-  await env.DB.put('pend:' + uid, JSON.stringify(keep), { expirationTtl: 86400 * 3 });
+  if (keep.length !== pend.length) await env.DB.put('pend:' + uid, JSON.stringify(keep), { expirationTtl: 86400 * 3 });
 }
 
 // Firebase Admin via REST (conta de serviço)
@@ -157,7 +157,9 @@ async function pushMsg(env, uid, from, text) {
 }
 async function touchUser(env, u, patch = {}) {
   const k = 'user:' + u.uid, cur = JSON.parse((await env.DB.get(k)) || 'null') || { email: u.email, at: Date.now() };
-  const nu = { ...cur, email: u.email, ...patch }; await env.DB.put(k, JSON.stringify(nu)); return nu;
+  const nu = { ...cur, email: u.email, ...patch };
+  if (JSON.stringify(nu) !== JSON.stringify(cur) || !(await env.DB.get(k))) await env.DB.put(k, JSON.stringify(nu)); // evita gravações à toa (limite do plano grátis)
+  return nu;
 }
 
 async function account(request, env, path, h) {
