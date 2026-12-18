@@ -10,7 +10,7 @@ const cors = (origin, env) => {
   const allow = ok.includes('*') || ok.includes(origin) ? (origin || '*') : ok[0];
   return {
     'access-control-allow-origin': allow,
-    'access-control-allow-headers': 'content-type,x-access-code',
+    'access-control-allow-headers': 'content-type,x-access-code,authorization',
     'access-control-allow-methods': 'POST,OPTIONS',
     'vary': 'origin',
   };
@@ -84,31 +84,113 @@ async function quota(env, code) {
   return true;
 }
 
+// ---------- contas, créditos e Pix (ativado quando FIREBASE_PROJECT_ID existe) ----------
+const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+let jwksCache = { at: 0, keys: null };
+async function verifyFirebase(env, token) {
+  const [h, p, sig] = String(token || '').split('.');
+  if (!sig) throw new Error('token');
+  const head = JSON.parse(new TextDecoder().decode(b64u(h)));
+  const pay = JSON.parse(new TextDecoder().decode(b64u(p)));
+  const pid = env.FIREBASE_PROJECT_ID, now = Math.floor(Date.now() / 1000);
+  if (head.alg !== 'RS256' || pay.aud !== pid || pay.iss !== 'https://securetoken.google.com/' + pid || !pay.sub || pay.exp < now || pay.iat > now + 300) throw new Error('token');
+  if (!jwksCache.keys || Date.now() - jwksCache.at > 3600e3) {
+    const r = await fetch('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com');
+    jwksCache = { at: Date.now(), keys: (await r.json()).keys };
+  }
+  const jwk = jwksCache.keys.find(k => k.kid === head.kid);
+  if (!jwk) throw new Error('token');
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(sig), new TextEncoder().encode(h + '.' + p));
+  if (!ok) throw new Error('token');
+  return { uid: pay.sub, email: pay.email || '', verified: !!pay.email_verified };
+}
+const isAdmin = (env, u) => (env.ADMIN_EMAILS || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean).includes(u.email.toLowerCase()) && u.verified;
+const getN = async (env, k) => parseInt((await env.DB.get(k)) || '0', 10);
+async function reconcile(env, uid) {
+  // confere no Mercado Pago os Pix pendentes deste aluno e soma créditos dos aprovados
+  const pend = JSON.parse((await env.DB.get('pend:' + uid)) || '[]'), keep = [];
+  for (const id of pend) {
+    if (await env.DB.get('paid:' + id)) continue;
+    const r = await fetch('https://api.mercadopago.com/v1/payments/' + id, { headers: { authorization: 'Bearer ' + env.MP_ACCESS_TOKEN } });
+    if (!r.ok) { keep.push(id); continue; }
+    const p = await r.json();
+    if (p.status === 'approved' && p.external_reference === uid && Number(p.transaction_amount) >= Number(env.PRICE_BRL)) {
+      await env.DB.put('paid:' + id, '1');
+      await env.DB.put('cred:' + uid, String((await getN(env, 'cred:' + uid)) + 1));
+    } else if (['pending', 'in_process', 'authorized'].includes(p.status)) keep.push(id);
+  }
+  await env.DB.put('pend:' + uid, JSON.stringify(keep), { expirationTtl: 86400 * 3 });
+}
+async function account(request, env, path, h) {
+  let u; try { u = await verifyFirebase(env, (request.headers.get('authorization') || '').replace(/^Bearer /i, '')); }
+  catch { return json({ error: 'Faça login para continuar.' }, 401, h); }
+  const admin = isAdmin(env, u);
+  if (path === '/me') {
+    if (env.MP_ACCESS_TOKEN) await reconcile(env, u.uid);
+    return json({ email: u.email, credits: admin ? 999 : await getN(env, 'cred:' + u.uid), price: env.PRICE_BRL || null, admin }, 200, h);
+  }
+  if (path === '/pay/create') {
+    if (!env.MP_ACCESS_TOKEN || !env.PRICE_BRL) return json({ error: 'Pagamento ainda não configurado.' }, 500, h);
+    const r = await fetch('https://api.mercadopago.com/v1/payments', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + env.MP_ACCESS_TOKEN, 'content-type': 'application/json', 'x-idempotency-key': crypto.randomUUID() },
+      body: JSON.stringify({ transaction_amount: Number(env.PRICE_BRL), description: 'Máximus Assessoria Acadêmica: 1 trabalho', payment_method_id: 'pix', payer: { email: u.email }, external_reference: u.uid }),
+    });
+    const p = await r.json();
+    const td = p.point_of_interaction?.transaction_data;
+    if (!r.ok || !td) return json({ error: 'Não foi possível criar o Pix agora.' }, 502, h);
+    const pend = JSON.parse((await env.DB.get('pend:' + u.uid)) || '[]'); pend.push(String(p.id));
+    await env.DB.put('pend:' + u.uid, JSON.stringify(pend.slice(-10)), { expirationTtl: 86400 * 3 });
+    return json({ id: p.id, qr: td.qr_code, qrImage: td.qr_code_base64, price: env.PRICE_BRL }, 200, h);
+  }
+  if (path === '/job/start') {
+    if (!admin) {
+      const c = await getN(env, 'cred:' + u.uid);
+      if (c < 1) return json({ error: 'Sem crédito. Pague o trabalho para gerar.', needPay: true }, 402, h);
+      await env.DB.put('cred:' + u.uid, String(c - 1));
+    }
+    const jobId = crypto.randomUUID();
+    await env.DB.put('job:' + jobId, JSON.stringify({ uid: u.uid, left: parseInt(env.JOB_CALLS || '30', 10) }), { expirationTtl: 21600 });
+    return json({ jobId }, 200, h);
+  }
+  if (path === '/') {
+    let body; try { body = await request.json(); } catch { return json({ error: 'JSON inválido' }, 400, h); }
+    const job = JSON.parse((await env.DB.get('job:' + body.jobId)) || 'null');
+    if (!job || job.uid !== u.uid || job.left < 1) return json({ error: 'Trabalho não autorizado ou expirado. Gere de novo.' }, 403, h);
+    job.left--; await env.DB.put('job:' + body.jobId, JSON.stringify(job), { expirationTtl: 21600 });
+    return generate(env, String(body.prompt || ''), h);
+  }
+  return json({ error: 'rota' }, 404, h);
+}
+async function generate(env, prompt, h) {
+  if (!prompt || prompt.length > MAX_PROMPT) return json({ error: 'Pedido vazio ou grande demais.' }, 400, h);
+  const order = (env.PROVIDERS || DEFAULT_ORDER).split(',').map(s => s.trim()).filter(n => PROVIDERS[n] && env[KEYS[n]]);
+  if (!order.length) return json({ error: 'Nenhuma IA configurada no servidor.' }, 500, h);
+  const falhas = [];
+  for (const name of order) {
+    try { return json({ text: await withTimeout(PROVIDERS[name](env, prompt), 45000), provider: name }, 200, h); }
+    catch (e) { falhas.push(name + ': ' + e.message); }
+  }
+  return json({ error: 'Todas as IAs gratuitas estão ocupadas agora. Tente em alguns minutos.', detalhe: falhas }, 503, h);
+}
+
 export default {
   async fetch(request, env) {
     const h = cors(request.headers.get('origin') || '', env);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     if (request.method !== 'POST') return json({ error: 'use POST' }, 405, h);
-
+    const path = new URL(request.url).pathname;
+    if (env.FIREBASE_PROJECT_ID) {
+      if (!env.DB) return json({ error: 'Servidor sem banco (KV DB).' }, 500, h);
+      return account(request, env, path, h);
+    }
+    // modo antigo: código de acesso
     const codes = (env.ACCESS_CODES || '').split(',').map(s => s.trim()).filter(Boolean);
     const code = request.headers.get('x-access-code') || '';
     if (codes.length && !codes.includes(code)) return json({ error: 'Código de acesso inválido.' }, 401, h);
-
     let body; try { body = await request.json(); } catch { return json({ error: 'JSON inválido' }, 400, h); }
-    const prompt = String(body.prompt || '');
-    if (!prompt || prompt.length > MAX_PROMPT) return json({ error: 'Pedido vazio ou grande demais.' }, 400, h);
     if (!(await quota(env, code || 'anon'))) return json({ error: 'Limite diário deste código atingido. Tente amanhã.' }, 429, h);
-
-    const order = (env.PROVIDERS || DEFAULT_ORDER).split(',').map(s => s.trim()).filter(n => PROVIDERS[n] && env[KEYS[n]]);
-    if (!order.length) return json({ error: 'Nenhuma IA configurada no servidor.' }, 500, h);
-
-    const falhas = [];
-    for (const name of order) {
-      try {
-        const text = await withTimeout(PROVIDERS[name](env, prompt), 45000);
-        return json({ text, provider: name }, 200, h);
-      } catch (e) { falhas.push(name + ': ' + e.message); }
-    }
-    return json({ error: 'Todas as IAs gratuitas estão ocupadas agora. Tente em alguns minutos.', detalhe: falhas }, 503, h);
+    return generate(env, String(body.prompt || ''), h);
   },
 };
