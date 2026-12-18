@@ -397,7 +397,7 @@ function ajustaTipo(){const e=$('gtipo').value==='Estágio supervisionado';$('mo
 $('gtipo').onchange=ajustaTipo;ajustaTipo();
 
 const cuse=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
-const API_URL='';  // endereco do Worker (ver worker/README.md). Vazio = so funciona dentro do Claude.
+const API_URL='https://maximus-gerador.maximocontato1.workers.dev';  // endereco do Worker (ver worker/README.md). Vazio = so funciona dentro do Claude.
 const G={secs:[],ctl:null};
 const UNNUM=/^(resumo|referências)/i;
 function clean(t){
