@@ -31,14 +31,16 @@ No `index.html`, troque `const API_URL='';` por `const API_URL='https://maximus-
 - Limite diário por código: crie um KV chamado QUOTA (comentado no `wrangler.toml`) e ajuste `DAILY_LIMIT`.
 - Limites gratuitos mudam. Confira nas páginas de cada provedor antes de divulgar o app.
 
-## Contas, cobrança por trabalho e Pix (Mercado Pago)
+## Contas, cobrança por trabalho, Pix e painel do desenvolvedor
 
-1. **Firebase (login):** em console.firebase.google.com crie um projeto, ative *Authentication > E-mail/senha* e, em *Configurações do projeto*, copie `apiKey`, `authDomain`, `projectId` e `appId`. Em *Authentication > Configurações > Domínios autorizados*, adicione `maxsilva2000.github.io`.
-2. **Mercado Pago:** em mercadopago.com.br/developers crie uma aplicação e copie o *Access Token de produção* (cadastre sua chave Pix na conta).
-3. **Banco do Worker:** `npx wrangler kv namespace create DB`, e cole o id no bloco `[[kv_namespaces]]` do `wrangler.toml` (binding `DB`).
-4. **Variáveis** em `[vars]`: `FIREBASE_PROJECT_ID`, `PRICE_BRL` (ex.: "29.90") e `ADMIN_EMAILS` (seu e-mail: uso ilimitado, sem pagar).
-5. `npx wrangler secret put MP_ACCESS_TOKEN` e `npx wrangler deploy`.
-6. No `index.html`, preencha `API_URL` e o objeto `FB` e envie ao GitHub.
+1. **Firebase:** em console.firebase.google.com crie um projeto, ative *Authentication > E-mail/senha*. Em *Configurações do projeto > Geral* copie `apiKey`, `authDomain`, `projectId` e `appId` (vão no objeto `FB` do `index.html`). Em *Authentication > Configurações > Domínios autorizados* adicione `maxsilva2000.github.io`.
+2. **Conta de serviço (para resetar senha e excluir aluno):** *Configurações do projeto > Contas de serviço > Gerar nova chave privada*. O arquivo JSON inteiro vai no segredo `FIREBASE_SA` (nunca no site nem no GitHub).
+3. **Mercado Pago:** em mercadopago.com.br/developers crie uma aplicação e copie o *Access Token de produção*. O Pix é criado pela API, com QR Code exclusivo de cada aluno; por isso a confirmação é automática. Link ou QR estático de pagamento NÃO confirma sozinho.
+4. **Banco:** `npx wrangler kv namespace create DB` e cole o id no `[[kv_namespaces]]` (binding `DB`).
+5. **Variáveis** em `[vars]` do `wrangler.toml`: `FIREBASE_PROJECT_ID`, `ADMIN_EMAILS` (seu e-mail), `DEFAULT_PASSWORD` (senha padrão do reset) e, se quiser mudar os preços, `PRICES = '{"tcc":590,"estagio":290,"portfolio":290,"extensao":250}'`.
+6. **Segredos:** `npx wrangler secret put MP_ACCESS_TOKEN` e `npx wrangler secret put FIREBASE_SA`, depois `npx wrangler deploy`.
+7. No `index.html` preencha `API_URL` e `FB` e envie ao GitHub.
+8. **Importante:** crie a SUA conta de administrador primeiro e confirme o e-mail pelo link que o Firebase envia. O painel só abre para e-mail da lista `ADMIN_EMAILS` com e-mail verificado.
 
-Como funciona: o aluno cria conta, paga o Pix, e o servidor confere o pagamento direto no Mercado Pago antes de liberar 1 crédito. Cada trabalho usa 1 crédito e permite refazer seções sem novo custo (até 30 chamadas em 6 horas). Os limites ficam no servidor, não no site.
+Como funciona: o aluno cria conta, escolhe o tipo, paga o Pix e o crédito é liberado sozinho (pelo aviso do Mercado Pago e também conferindo na tela). O servidor sempre confere o pagamento direto no Mercado Pago e o valor. Cada trabalho usa 1 crédito e permite refazer seções sem novo custo (até 40 chamadas em 6 horas). Reset de senha: vai para `DEFAULT_PASSWORD` e o aluno é obrigado a criar outra ao entrar. Troque `DEFAULT_PASSWORD` de tempos em tempos.
 Limite conhecido: o KV do Cloudflare não é atômico; para volume alto, migrar os créditos para Durable Objects.

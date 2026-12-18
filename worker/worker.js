@@ -11,7 +11,7 @@ const cors = (origin, env) => {
   return {
     'access-control-allow-origin': allow,
     'access-control-allow-headers': 'content-type,x-access-code,authorization',
-    'access-control-allow-methods': 'POST,OPTIONS',
+    'access-control-allow-methods': 'POST,GET,OPTIONS',
     'vary': 'origin',
   };
 };
@@ -84,8 +84,11 @@ async function quota(env, code) {
   return true;
 }
 
-// ---------- contas, créditos e Pix (ativado quando FIREBASE_PROJECT_ID existe) ----------
+// ---------- contas, créditos, Pix, suporte e painel do desenvolvedor ----------
 const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const b64e = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+const LABEL = { tcc: 'TCC', estagio: 'Estágio', portfolio: 'Portfólio', extensao: 'Projeto de extensão' };
+const prices = env => ({ tcc: 590, estagio: 290, portfolio: 290, extensao: 250, ...JSON.parse(env.PRICES || '{}') });
 let jwksCache = { at: 0, keys: null };
 async function verifyFirebase(env, token) {
   const [h, p, sig] = String(token || '').split('.');
@@ -101,65 +104,151 @@ async function verifyFirebase(env, token) {
   const jwk = jwksCache.keys.find(k => k.kid === head.kid);
   if (!jwk) throw new Error('token');
   const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
-  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(sig), new TextEncoder().encode(h + '.' + p));
-  if (!ok) throw new Error('token');
+  if (!(await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(sig), new TextEncoder().encode(h + '.' + p)))) throw new Error('token');
   return { uid: pay.sub, email: pay.email || '', verified: !!pay.email_verified };
 }
-const isAdmin = (env, u) => (env.ADMIN_EMAILS || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean).includes(u.email.toLowerCase()) && u.verified;
+const isAdmin = (env, u) => (env.ADMIN_EMAILS || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean).includes(u.email.toLowerCase());
 const getN = async (env, k) => parseInt((await env.DB.get(k)) || '0', 10);
+const credKey = (uid, prod) => 'cred:' + uid + ':' + prod;
+const addCred = async (env, uid, prod, n) => env.DB.put(credKey(uid, prod), String(Math.max(0, (await getN(env, credKey(uid, prod))) + n)));
+async function credits(env, uid) { const o = {}; for (const p of Object.keys(LABEL)) o[p] = await getN(env, credKey(uid, p)); return o; }
+
+// pagamento: confere no Mercado Pago (fonte da verdade) e libera 1 crédito do produto, uma única vez
+async function settle(env, payId) {
+  if (await env.DB.get('paid:' + payId)) return true;
+  const r = await fetch('https://api.mercadopago.com/v1/payments/' + payId, { headers: { authorization: 'Bearer ' + env.MP_ACCESS_TOKEN } });
+  if (!r.ok) return false;
+  const p = await r.json();
+  const [uid, prod] = String(p.external_reference || '').split('|');
+  if (p.status !== 'approved' || !uid || !LABEL[prod] || Number(p.transaction_amount) < prices(env)[prod]) return false;
+  await env.DB.put('paid:' + payId, '1');
+  await addCred(env, uid, prod, 1);
+  return true;
+}
 async function reconcile(env, uid) {
-  // confere no Mercado Pago os Pix pendentes deste aluno e soma créditos dos aprovados
   const pend = JSON.parse((await env.DB.get('pend:' + uid)) || '[]'), keep = [];
-  for (const id of pend) {
-    if (await env.DB.get('paid:' + id)) continue;
-    const r = await fetch('https://api.mercadopago.com/v1/payments/' + id, { headers: { authorization: 'Bearer ' + env.MP_ACCESS_TOKEN } });
-    if (!r.ok) { keep.push(id); continue; }
-    const p = await r.json();
-    if (p.status === 'approved' && p.external_reference === uid && Number(p.transaction_amount) >= Number(env.PRICE_BRL)) {
-      await env.DB.put('paid:' + id, '1');
-      await env.DB.put('cred:' + uid, String((await getN(env, 'cred:' + uid)) + 1));
-    } else if (['pending', 'in_process', 'authorized'].includes(p.status)) keep.push(id);
-  }
+  for (const id of pend) { if (!(await settle(env, id))) keep.push(id); }
   await env.DB.put('pend:' + uid, JSON.stringify(keep), { expirationTtl: 86400 * 3 });
 }
+
+// Firebase Admin via REST (conta de serviço)
+let saCache = { at: 0, tok: '' };
+async function saToken(env) {
+  if (saCache.tok && Date.now() - saCache.at < 3000e3) return saCache.tok;
+  const sa = JSON.parse(env.FIREBASE_SA), now = Math.floor(Date.now() / 1000);
+  const enc = o => b64e(new TextEncoder().encode(JSON.stringify(o)));
+  const unsigned = enc({ alg: 'RS256', typ: 'JWT' }) + '.' + enc({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/identitytoolkit https://www.googleapis.com/auth/cloud-platform', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
+  const pem = sa.private_key.replace(/-----[A-Z ]+-----/g, '').replace(/\s/g, '');
+  const key = await crypto.subtle.importKey('pkcs8', b64u(pem), { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  const sig = b64e(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(unsigned)));
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=' + unsigned + '.' + sig });
+  const j = await r.json(); if (!j.access_token) throw new Error('sa');
+  saCache = { at: Date.now(), tok: j.access_token }; return j.access_token;
+}
+async function fbAdmin(env, op, body) {
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/accounts:${op}`, { method: 'POST', headers: { authorization: 'Bearer ' + (await saToken(env)), 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error('firebase ' + r.status);
+}
+
+const msgs = async (env, uid) => JSON.parse((await env.DB.get('msg:' + uid)) || '[]');
+async function pushMsg(env, uid, from, text) {
+  const m = await msgs(env, uid); m.push({ from, text: String(text).slice(0, 1500), at: Date.now() });
+  await env.DB.put('msg:' + uid, JSON.stringify(m.slice(-100)));
+}
+async function touchUser(env, u, patch = {}) {
+  const k = 'user:' + u.uid, cur = JSON.parse((await env.DB.get(k)) || 'null') || { email: u.email, at: Date.now() };
+  const nu = { ...cur, email: u.email, ...patch }; await env.DB.put(k, JSON.stringify(nu)); return nu;
+}
+
 async function account(request, env, path, h) {
   let u; try { u = await verifyFirebase(env, (request.headers.get('authorization') || '').replace(/^Bearer /i, '')); }
   catch { return json({ error: 'Faça login para continuar.' }, 401, h); }
-  const admin = isAdmin(env, u);
+  const admin = isAdmin(env, u) && u.verified;
+  let body = {}; try { body = await request.json(); } catch {}
+  const pr = prices(env);
+
   if (path === '/me') {
     if (env.MP_ACCESS_TOKEN) await reconcile(env, u.uid);
-    return json({ email: u.email, credits: admin ? 999 : await getN(env, 'cred:' + u.uid), price: env.PRICE_BRL || null, admin }, 200, h);
+    const rec = await touchUser(env, u);
+    return json({ email: u.email, credits: await credits(env, u.uid), prices: pr, labels: LABEL, admin, mustChange: !!(await env.DB.get('must:' + u.uid)), unread: !!(await env.DB.get('unreadu:' + u.uid)) }, 200, h);
   }
+  if (path === '/me/pwchanged') { await env.DB.delete('must:' + u.uid); return json({ ok: true }, 200, h); }
+
   if (path === '/pay/create') {
-    if (!env.MP_ACCESS_TOKEN || !env.PRICE_BRL) return json({ error: 'Pagamento ainda não configurado.' }, 500, h);
-    const r = await fetch('https://api.mercadopago.com/v1/payments', {
-      method: 'POST',
-      headers: { authorization: 'Bearer ' + env.MP_ACCESS_TOKEN, 'content-type': 'application/json', 'x-idempotency-key': crypto.randomUUID() },
-      body: JSON.stringify({ transaction_amount: Number(env.PRICE_BRL), description: 'Máximus Assessoria Acadêmica: 1 trabalho', payment_method_id: 'pix', payer: { email: u.email }, external_reference: u.uid }),
-    });
-    const p = await r.json();
-    const td = p.point_of_interaction?.transaction_data;
+    const prod = body.produto;
+    if (!LABEL[prod]) return json({ error: 'Produto inválido.' }, 400, h);
+    if (!env.MP_ACCESS_TOKEN) return json({ error: 'Pagamento ainda não configurado.' }, 500, h);
+    const payload = { transaction_amount: pr[prod], description: 'Máximus Assessoria Acadêmica: ' + LABEL[prod], payment_method_id: 'pix', payer: { email: u.email }, external_reference: u.uid + '|' + prod, notification_url: new URL(request.url).origin + '/webhook' };
+    const r = await fetch('https://api.mercadopago.com/v1/payments', { method: 'POST', headers: { authorization: 'Bearer ' + env.MP_ACCESS_TOKEN, 'content-type': 'application/json', 'x-idempotency-key': crypto.randomUUID() }, body: JSON.stringify(payload) });
+    const p = await r.json(), td = p.point_of_interaction?.transaction_data;
     if (!r.ok || !td) return json({ error: 'Não foi possível criar o Pix agora.' }, 502, h);
     const pend = JSON.parse((await env.DB.get('pend:' + u.uid)) || '[]'); pend.push(String(p.id));
     await env.DB.put('pend:' + u.uid, JSON.stringify(pend.slice(-10)), { expirationTtl: 86400 * 3 });
-    return json({ id: p.id, qr: td.qr_code, qrImage: td.qr_code_base64, price: env.PRICE_BRL }, 200, h);
+    return json({ id: p.id, qr: td.qr_code, qrImage: td.qr_code_base64, price: pr[prod], produto: prod }, 200, h);
   }
   if (path === '/job/start') {
+    const prod = body.produto;
+    if (!LABEL[prod]) return json({ error: 'Produto inválido.' }, 400, h);
     if (!admin) {
-      const c = await getN(env, 'cred:' + u.uid);
-      if (c < 1) return json({ error: 'Sem crédito. Pague o trabalho para gerar.', needPay: true }, 402, h);
-      await env.DB.put('cred:' + u.uid, String(c - 1));
+      if ((await getN(env, credKey(u.uid, prod))) < 1) return json({ error: 'Sem crédito. Pague o trabalho para gerar.', needPay: true }, 402, h);
+      await addCred(env, u.uid, prod, -1);
     }
     const jobId = crypto.randomUUID();
-    await env.DB.put('job:' + jobId, JSON.stringify({ uid: u.uid, left: parseInt(env.JOB_CALLS || '30', 10) }), { expirationTtl: 21600 });
+    await env.DB.put('job:' + jobId, JSON.stringify({ uid: u.uid, left: parseInt(env.JOB_CALLS || '40', 10) }), { expirationTtl: 21600 });
     return json({ jobId }, 200, h);
   }
   if (path === '/') {
-    let body; try { body = await request.json(); } catch { return json({ error: 'JSON inválido' }, 400, h); }
     const job = JSON.parse((await env.DB.get('job:' + body.jobId)) || 'null');
     if (!job || job.uid !== u.uid || job.left < 1) return json({ error: 'Trabalho não autorizado ou expirado. Gere de novo.' }, 403, h);
     job.left--; await env.DB.put('job:' + body.jobId, JSON.stringify(job), { expirationTtl: 21600 });
     return generate(env, String(body.prompt || ''), h);
+  }
+
+  // suporte (aluno)
+  if (path === '/support/thread') { await env.DB.delete('unreadu:' + u.uid); return json({ messages: await msgs(env, u.uid) }, 200, h); }
+  if (path === '/support/send') {
+    const t = String(body.text || '').trim(); if (!t) return json({ error: 'Mensagem vazia.' }, 400, h);
+    await pushMsg(env, u.uid, 'aluno', t); await touchUser(env, u, { unread: true });
+    return json({ messages: await msgs(env, u.uid) }, 200, h);
+  }
+
+  // ----- painel do desenvolvedor (somente ADMIN_EMAILS com e-mail verificado) -----
+  if (path.startsWith('/admin/')) {
+    if (!admin) return json({ error: 'Acesso negado.' }, 403, h);
+    if (path === '/admin/users') {
+      const ks = (await env.DB.list({ prefix: 'user:', limit: 500 })).keys, out = [];
+      for (const k of ks) { const uid = k.name.slice(5), rec = JSON.parse((await env.DB.get(k.name)) || '{}'); out.push({ uid, email: rec.email, at: rec.at, unread: !!rec.unread, credits: await credits(env, uid) }); }
+      return json({ users: out }, 200, h);
+    }
+    const uid = String(body.uid || '');
+    if (!uid) return json({ error: 'Aluno não informado.' }, 400, h);
+    if (path === '/admin/grant') {
+      const prod = body.produto, n = Math.min(Math.max(parseInt(body.n || 1, 10), -20), 20);
+      if (!LABEL[prod]) return json({ error: 'Produto inválido.' }, 400, h);
+      await addCred(env, uid, prod, n); return json({ credits: await credits(env, uid) }, 200, h);
+    }
+    if (path === '/admin/reset') {
+      if (!env.FIREBASE_SA || !env.DEFAULT_PASSWORD) return json({ error: 'Conta de serviço ou senha padrão não configuradas.' }, 500, h);
+      await fbAdmin(env, 'update', { localId: uid, password: env.DEFAULT_PASSWORD });
+      await env.DB.put('must:' + uid, '1'); return json({ ok: true }, 200, h);
+    }
+    if (path === '/admin/delete') {
+      if (!env.FIREBASE_SA) return json({ error: 'Conta de serviço não configurada.' }, 500, h);
+      if (uid === u.uid) return json({ error: 'Você não pode excluir a própria conta.' }, 400, h);
+      await fbAdmin(env, 'delete', { localId: uid });
+      for (const p of Object.keys(LABEL)) await env.DB.delete(credKey(uid, p));
+      for (const k of ['user:', 'msg:', 'pend:', 'must:', 'unreadu:']) await env.DB.delete(k + uid);
+      return json({ ok: true }, 200, h);
+    }
+    if (path === '/admin/thread') {
+      const rec = JSON.parse((await env.DB.get('user:' + uid)) || '{}'); rec.unread = false; await env.DB.put('user:' + uid, JSON.stringify(rec));
+      return json({ messages: await msgs(env, uid) }, 200, h);
+    }
+    if (path === '/admin/reply') {
+      const t = String(body.text || '').trim(); if (!t) return json({ error: 'Mensagem vazia.' }, 400, h);
+      await pushMsg(env, uid, 'suporte', t); await env.DB.put('unreadu:' + uid, '1');
+      return json({ messages: await msgs(env, uid) }, 200, h);
+    }
   }
   return json({ error: 'rota' }, 404, h);
 }
@@ -179,8 +268,15 @@ export default {
   async fetch(request, env) {
     const h = cors(request.headers.get('origin') || '', env);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
+    const url = new URL(request.url), path = url.pathname;
+    if (path === '/webhook' && env.MP_ACCESS_TOKEN && env.DB) {
+      // aviso do Mercado Pago: libera o crédito na hora, mesmo com o aluno fora do app
+      let id = url.searchParams.get('data.id') || url.searchParams.get('id');
+      if (!id) { try { id = (await request.json())?.data?.id; } catch {} }
+      if (id && /^\d+$/.test(String(id))) { try { await settle(env, String(id)); } catch {} }
+      return new Response('ok', { status: 200 });
+    }
     if (request.method !== 'POST') return json({ error: 'use POST' }, 405, h);
-    const path = new URL(request.url).pathname;
     if (env.FIREBASE_PROJECT_ID) {
       if (!env.DB) return json({ error: 'Servidor sem banco (KV DB).' }, 500, h);
       return account(request, env, path, h);

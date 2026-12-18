@@ -12,13 +12,13 @@ ALLOWED_ORIGIN = "https://maxsilva2000.github.io"
 DAILY_LIMIT = "60"
 PROVIDERS = "gemini,groq,openrouter"
 
-# ---- Contas e cobrança (preencha e descomente) ----
-# Crie o banco:  npx wrangler kv namespace create DB
+# ---- Contas e cobrança (ver README) ----
 # [[kv_namespaces]]
 # binding = "DB"
 # id = "COLE_O_ID_AQUI"
 # Em [vars] acrescente:
 #   FIREBASE_PROJECT_ID = "id-do-seu-projeto-firebase"
-#   PRICE_BRL = "29.90"
 #   ADMIN_EMAILS = "maximocontato1@gmail.com"
-# Segredo:  npx wrangler secret put MP_ACCESS_TOKEN
+#   DEFAULT_PASSWORD = "defina-uma-senha-padrao"
+#   PRICES = '{"tcc":590,"estagio":290,"portfolio":290,"extensao":250}'
+# Segredos: MP_ACCESS_TOKEN e FIREBASE_SA
