@@ -140,7 +140,10 @@ async function evAdd(env, t, data = {}) {
     await env.DB.put('ev:' + String(9e12 - at).padStart(13, '0') + ':' + Math.random().toString(36).slice(2, 6), '1', { metadata: { t, at, ...data }, expirationTtl: 86400 * 400 });
   } catch {}
 }
-async function evList(env, max = 1000) { return (await env.DB.list({ prefix: 'ev:', limit: max })).keys.map(k => k.metadata).filter(Boolean); }
+async function evList(env, max = 1000) {
+  const seen = new Set();
+  return (await env.DB.list({ prefix: 'ev:', limit: max })).keys.map(k => k.metadata).filter(e => { if (!e) return false; if (e.t === 'pay' && e.payId) { if (seen.has(e.payId)) return false; seen.add(e.payId); } return true; });
+}
 const isAdmin = (env, u) => (env.ADMIN_EMAILS || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean).includes(u.email.toLowerCase());
 const getN = async (env, k) => parseInt((await env.DB.get(k)) || '0', 10);
 const credKey = (uid, prod) => 'cred:' + uid + ':' + prod;
@@ -155,6 +158,12 @@ async function settle(env, payId) {
   const p = await r.json();
   const [uid, prod] = String(p.external_reference || '').split('|');
   if (p.status !== 'approved' || !uid || !LABEL[prod] || Number(p.transaction_amount) < (await pricesOf(env))[prod]) return false;
+  // trava simples contra execuções simultâneas (webhook e conferência do app ao mesmo tempo)
+  const tok = crypto.randomUUID();
+  await env.DB.put('lock:' + payId, tok, { expirationTtl: 120 });
+  await new Promise(r => setTimeout(r, 700));
+  if ((await env.DB.get('lock:' + payId)) !== tok) return true;
+  if (await env.DB.get('paid:' + payId)) return true;
   await env.DB.put('paid:' + payId, '1');
   const pack = parseInt(env.PACK_CREDITS || '5', 10);
   await addCred(env, uid, prod, pack);
