@@ -384,6 +384,16 @@ body.adm-on .note{color:#c9cffa}
 body.adm-on label{color:#e4e7ff}
 @media(max-width:380px){.hd b{font-size:1.1rem}.hrow input{max-width:130px}}
 .mh{text-transform:none!important}.hd em{text-transform:none!important}.kp2.sm b{font-size:1.15rem}.chipsr.big2{flex-wrap:nowrap}.chipsr.big2 button{min-width:0;padding:8px 6px}
+
+body.adm-on .days input:checked+span{background:var(--grad);color:#1b1305;border-color:transparent;font-weight:700;box-shadow:0 8px 18px -10px rgba(247,183,51,.95)}
+.chipsr.per button{flex:1;min-width:0;min-height:52px;padding:8px 4px;font-size:.95rem!important}
+.chipsr.wins button{flex:1 1 46%;display:grid;gap:2px;justify-items:center;min-height:60px;border-radius:16px}.chipsr.wins button b{font:800 1rem Inter,sans-serif}.chipsr.wins button small{font:500 .74rem Inter,sans-serif;opacity:.85}
+.chipsr.big2{flex-wrap:nowrap}
+.tsum{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(52,211,153,.16);border:1px solid rgba(52,211,153,.45);color:#d9fff0;font-size:.92rem}.tsum b{color:#fff}
+.livebar{margin-top:12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(52,211,153,.22),rgba(56,189,248,.22));border:1px solid rgba(125,211,252,.5);color:#ecfbff;font-size:.93rem;line-height:1.45}.livebar b{color:#fff}
+.hfloat{display:none;position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;max-width:560px;margin:0 auto;padding:10px 16px;border-radius:20px;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;background:linear-gradient(135deg,#34d399,#38bdf8 55%,#6366f1);color:#fff;box-shadow:0 18px 40px -12px rgba(5,6,60,.95),inset 0 1px 0 rgba(255,255,255,.4)}
+body.on-h .hfloat[data-ok="1"]{display:flex}.hfloat div{text-align:center}.hfloat small{display:block;font:600 .66rem Inter,sans-serif;opacity:.92}.hfloat b{font:800 1.08rem Inter,sans-serif}.hfloat span{font-size:1.1rem}
+body.on-h main{padding-bottom:110px}
 </style>
 
 <div class="mesh" aria-hidden="true"></div>
@@ -490,18 +500,24 @@ body.adm-on label{color:#e4e7ff}
 </div>
 
 <div id="panelH" hidden>
+<div class="hfloat" id="hfloat" role="button" tabindex="0" aria-label="Ver resultado completo"><div><small>Início</small><b id="f_ini">-</b></div><span aria-hidden="true">➜</span><div><small>Término</small><b id="f_fim">-</b></div><div><small>Dias</small><b id="f_dias">-</b></div></div>
 <section class="card hcard"><h2><span class="ic">⏱️</span>Planeje seu estágio</h2>
 <p class="note" style="margin-top:0">Diga quantas horas são e quantas por dia. O app calcula quando você começa, quando termina e o horário de cada dia.</p>
 <div class="hstep"><b>1</b> Quantas horas tem o seu estágio?</div>
 <div class="hrow"><input id="total" type="number" min="1" step="0.5" value="150" inputmode="decimal" aria-label="Carga total em horas"><span class="unit">horas</span></div>
 <div class="chipsr" id="tchips"><button type="button" data-v="40">40</button><button type="button" data-v="60">60</button><button type="button" data-v="80">80</button><button type="button" data-v="100">100</button><button type="button" data-v="120">120</button><button type="button" data-v="150">150</button><button type="button" data-v="200">200</button><button type="button" data-v="400">400</button></div>
-<div class="hstep"><b>2</b> Quantas horas por dia?</div>
+<div class="hstep"><b>2</b> Em que período você faz o estágio?</div>
+<div class="chipsr per" id="pchips"><button type="button" data-p="m">🌅 Manhã</button><button type="button" data-p="t">☀️ Tarde</button><button type="button" data-p="n">🌙 Noite</button><button type="button" data-p="o">✏️ Outro</button></div>
+<div class="chipsr wins" id="wchips"></div>
+<div id="manual" hidden><div class="note" style="margin:10px 0 6px">Escolha as horas por dia e o horário de entrada.</div>
 <div class="chipsr big2" id="pdchips"><button type="button" data-v="2">2 h</button><button type="button" data-v="3">3 h</button><button type="button" data-v="4">4 h</button><button type="button" data-v="5">5 h</button><button type="button" data-v="6">6 h</button></div>
+<div style="margin-top:10px"><label for="time">Horário de entrada</label><input id="time" type="time" value="07:00"></div></div>
 <select id="perday" hidden></select>
+<div class="tsum" id="tsum"></div>
 <div class="note" style="margin-top:6px">Lei do Estágio: no máximo 6 h por dia e 30 h por semana.</div>
-<div class="hstep"><b>3</b> Quando você começa e a que horas entra?</div>
-<div class="g2"><div><label for="start">Data de início</label><input id="start" type="date"></div><div><label for="time">Horário de entrada</label><input id="time" type="time" value="07:00"></div></div>
-<div class="chipsr" id="tnchips"><button type="button" data-t="07:00">🌅 Manhã 07:00</button><button type="button" data-t="13:00">☀️ Tarde 13:00</button><button type="button" data-t="19:00">🌙 Noite 19:00</button></div>
+<div class="hstep"><b>3</b> Quando você começa?</div>
+<label for="start">Data de início</label><input id="start" type="date">
+<div class="livebar" id="livebar"></div>
 <div class="hstep"><b>4</b> Em quais dias da semana?</div>
 <div class="days" id="wd"></div>
 <details class="adv"><summary>⚙️ Mais opções: feriados, folgas e mínimo por dia</summary>
@@ -510,7 +526,7 @@ body.adm-on label{color:#e4e7ff}
 <label class="chk"><input type="checkbox" id="nfer" checked> <span>Pular feriados nacionais fixos (1/1, 21/4, 1/5, 7/9, 12/10, 2/11, 15/11, 20/11, 25/12)</span></label>
 <div class="note">Algumas faculdades exigem mínimo por dia (UNIGRANDE: 2 h). O app respeita tudo sozinho.</div></details></section>
 
-<section class="card hres"><div id="warn"></div>
+<section class="card hres" id="hres"><div id="warn"></div>
 <div class="emp" id="hempty" hidden></div>
 <div id="hbody">
 <div class="hhero"><div class="hd"><small>Você começa em</small><b id="h_ini">-</b><em id="h_inis"></em></div><div class="harr" aria-hidden="true">➜</div><div class="hd"><small>Você termina em</small><b id="h_fim">-</b><em id="h_fims"></em></div></div>
@@ -749,7 +765,18 @@ const DIAL=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feir
 function rescaleActs(){const a=[...document.querySelectorAll('.act')],T=+$('total').value;if(!a.length||!(T>0))return;if(a.length===1){a[0].querySelector('.ah').value=T;return}
  const hs=a.map(x=>+x.querySelector('.ah').value||0),S=hs.reduce((p,c)=>p+c,0);if(S<=0)return;let acc=0;
  a.forEach((x,i)=>{let v=i===a.length-1?T-acc:Math.round(T*hs[i]/S*2)/2;v=Math.max(0,Math.round(v*100)/100);acc+=v;x.querySelector('.ah').value=v})}
-function syncChips(){const tv=+$('total').value,pv=+$('perday').value;document.querySelectorAll('#tchips button').forEach(b=>b.classList.toggle('on',+b.dataset.v===tv));document.querySelectorAll('#pdchips button').forEach(b=>b.classList.toggle('on',+b.dataset.v===pv));document.querySelectorAll('#tnchips button').forEach(b=>b.classList.toggle('on',b.dataset.t===$('time').value))}
+const WIN={m:[['07:00',6],['06:00',6]],t:[['13:00',5],['12:00',5]],n:[['18:00',4],['19:00',4]]};
+let PER='m';
+const exitOf=(tm,h)=>fmtH(parseT(tm)+Math.round(h*60));
+function drawWins(){const w=$('wchips'),m=$('manual');m.hidden=PER!=='o';w.hidden=PER==='o';
+ w.innerHTML=PER==='o'?'':WIN[PER].map((x,i)=>'<button type="button" data-i="'+i+'"><b>'+x[0]+' às '+exitOf(x[0],x[1])+'</b><small>'+x[1]+' h por dia</small></button>').join('')}
+function pickWin(i){const x=WIN[PER][i];$('time').value=x[0];$('perday').value=x[1]}
+function syncChips(){const tv=+$('total').value,pv=+$('perday').value,tm=$('time').value;
+ document.querySelectorAll('#tchips button').forEach(b=>b.classList.toggle('on',+b.dataset.v===tv));
+ document.querySelectorAll('#pdchips button').forEach(b=>b.classList.toggle('on',+b.dataset.v===pv));
+ document.querySelectorAll('#pchips button').forEach(b=>b.classList.toggle('on',b.dataset.p===PER));
+ if(PER!=='o')document.querySelectorAll('#wchips button').forEach(b=>{const x=WIN[PER][+b.dataset.i];b.classList.toggle('on',x[0]===tm&&x[1]===pv)});
+ $('tsum').innerHTML='🕒 Você entra às <b>'+(tm||'07:00')+'</b> e sai às <b>'+exitOf(tm||'07:00',pv)+'</b> · '+pv+' h por dia'}
 function calHTML(r,skipSet){
  const map={};r.days.forEach(d=>map[isoD(d.date)]=d);const f=r.first.date,l=r.last.date,fk=isoD(f),lk=isoD(l);let y=f.getFullYear(),m=f.getMonth();const out=[];
  while(y<l.getFullYear()||(y===l.getFullYear()&&m<=l.getMonth())){
@@ -768,11 +795,14 @@ function run(){
  const wds=[0,1,2,3,4,5,6].filter(n=>$('wd'+n).checked);
  const acts=[...document.querySelectorAll('.act')].map(d=>({name:d.querySelector('.an').value||'Atividade',hours:+d.querySelector('.ah').value||0})).filter(a=>a.hours>0);
  const w=$('warn');w.innerHTML='';syncChips();
- if(!$('start').value||!wds.length||!(+$('total').value>0)){$('hbody').hidden=true;$('hempty').hidden=false;$('hempty').textContent='Preencha a carga total, a data de início e os dias da semana para ver o seu plano.';lastText='';return}
+ if(!$('start').value||!wds.length||!(+$('total').value>0)){$('livebar').hidden=true;$('hfloat').dataset.ok='';$('hbody').hidden=true;$('hempty').hidden=false;$('hempty').textContent='Preencha a carga total, a data de início e os dias da semana para ver o seu plano.';lastText='';return}
  const r=calc({total:+$('total').value,perDay:+$('perday').value,start:$('start').value,time:$('time').value||'07:00',weekdays:wds,skip:skipList(),activities:acts,minDay:+$('minday').value||0});
  $('hbody').hidden=false;$('hempty').hidden=true;
  r.warnings.forEach(x=>{const p=document.createElement('div');p.className='warn';p.textContent=x;w.appendChild(p)});
  const skipSet=new Set(skipList()),weeks=Object.keys(r.weeks).length,corr=Math.round((r.last.date-r.first.date)/86400000)+1,mx=Math.max(...Object.values(r.weeks));
+ const dl=x=>DIAL[x.getDay()];
+ $('livebar').innerHTML='🏁 Você começa em <b>'+fmtDate(r.first.date)+'</b> ('+dl(r.first.date)+') e termina em <b>'+fmtDate(r.last.date)+'</b> ('+dl(r.last.date)+') · <b>'+r.count+' dias</b> de estágio';$('livebar').hidden=false;
+ $('f_ini').textContent=fmtDate(r.first.date).slice(0,5);$('f_fim').textContent=fmtDate(r.last.date).slice(0,5);$('f_dias').textContent=r.count;$('hfloat').dataset.ok='1';
  $('h_ini').textContent=fmtDate(r.first.date);$('h_inis').textContent=DIAL[r.first.date.getDay()];$('h_fim').textContent=fmtDate(r.last.date);$('h_fims').textContent=DIAL[r.last.date.getDay()];
  const kp=(c,i,l,v,s)=>'<div class="kp2 '+c+'"><span class="kic">'+i+'</span><small>'+l+'</small><b>'+v+'</b><em>'+s+'</em></div>';
  $('hk').innerHTML=kp('c-sky','📅','Dias de estágio',r.count,'em '+weeks+' semana'+(weeks>1?'s':''))+kp('c-gold sm','⏰','Horário',r.first.start+' → '+r.first.end,r.perDay+' h por dia')+kp('c-vio','🗓️','Duração',corr+' dias','do primeiro ao último dia')+kp('c-mint','✅','Carga total',(+$('total').value)+' h','maior semana: '+mx+' h');
@@ -793,9 +823,12 @@ document.querySelectorAll('#wd input').forEach(e=>e.addEventListener('change',ru
 $('addact').onclick=()=>{addAct('Nova atividade',0)};
 $('tchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('total').value=b.dataset.v;rescaleActs();run()};
 $('pdchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('perday').value=b.dataset.v;run()};
-$('tnchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('time').value=b.dataset.t;run()};
+$('pchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;PER=b.dataset.p;drawWins();if(PER!=='o')pickWin(0);run()};
+$('wchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;pickWin(+b.dataset.i);run()};
 $('total').addEventListener('input',()=>{rescaleActs();run()});
+$('hfloat').onclick=()=>$('hres').scrollIntoView({behavior:'smooth',block:'start'});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lastText);$('cmsg').textContent='Copiado.'}catch(e){$('cmsg').textContent='Selecione o texto e copie.'}};
+drawWins();pickWin(0);
 const SECS={
  "Estágio supervisionado":[
   ["Introdução","apresente o estágio, a etapa, o local, o período e os objetivos, e anuncie como o relatório está organizado"],
@@ -1398,7 +1431,7 @@ cuse('sample').then(s=>{if(!s&&API_URL&&!AUTH_ON)$('codebox').hidden=false});
 
 /* ---- interface v2: abas, modo de login ---- */
 (function(){
- const show=(w)=>{const m={G:'panelG',H:'panelH',A:'panelA'};Object.keys(m).forEach(k=>{$(m[k]).hidden=k!==w;$('tab'+k).classList.toggle('on',k===w);$('tab'+k).setAttribute('aria-selected',k===w)});$('faculdade').hidden=w==='A';document.body.classList.toggle('adm-on',w==='A'||w==='H');document.querySelector('.hero2').hidden=(w==='A'||w==='H');if(w==='A')admRender()};
+ const show=(w)=>{const m={G:'panelG',H:'panelH',A:'panelA'};Object.keys(m).forEach(k=>{$(m[k]).hidden=k!==w;$('tab'+k).classList.toggle('on',k===w);$('tab'+k).setAttribute('aria-selected',k===w)});$('faculdade').hidden=w==='A';document.body.classList.toggle('adm-on',w==='A'||w==='H');document.body.classList.toggle('on-h',w==='H');document.querySelector('.hero2').hidden=(w==='A'||w==='H');if(w==='A')admRender()};
  $('tabG').onclick=()=>show('G');$('tabH').onclick=()=>show('H');$('tabA').onclick=()=>{show('A');window.scrollTo({top:0,behavior:'smooth'})};
  const mode=(up)=>{
   $('tabin').classList.toggle('on',!up);$('tabup').classList.toggle('on',up);
