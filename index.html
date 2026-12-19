@@ -271,6 +271,48 @@ button.ur{display:block;width:100%;text-align:left;background:rgba(255,255,255,.
 #mywork>summary{font:700 1.05rem Inter,sans-serif;cursor:pointer}
 .assin{border:1.5px dashed var(--line,#cbd5e1);border-radius:14px;padding:12px 14px;margin:0 0 12px;background:rgba(99,102,241,.05)}
 .escbox{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--s1)}.escbox .bt2{font:700 .92rem Inter,sans-serif;margin-bottom:2px}
+
+/* login v3: com personalidade */
+#authov{display:block;padding:0;overflow:auto;background:#06060b;backdrop-filter:none;-webkit-backdrop-filter:none}
+.auth2{position:relative;display:grid;gap:20px;grid-template-areas:"hero" "form" "extra";max-width:1080px;margin:0 auto;padding:20px 16px 40px;isolation:isolate}
+.auth2:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(620px 440px at 10% -6%,rgba(139,123,255,.30),transparent 65%),radial-gradient(560px 420px at 100% 8%,rgba(247,183,51,.22),transparent 65%),radial-gradient(520px 380px at 50% 110%,rgba(247,183,51,.14),transparent 70%),#06060b}
+.auth2:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.2px);background-size:26px 26px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 75%);mask-image:linear-gradient(180deg,#000,transparent 75%)}
+.auth2 .orb{position:absolute;border-radius:50%;filter:blur(60px);z-index:-1;pointer-events:none}
+.auth2 .o1{width:260px;height:260px;left:-80px;top:120px;background:rgba(139,123,255,.28);animation:aflo 14s ease-in-out infinite}
+.auth2 .o2{width:240px;height:240px;right:-70px;top:420px;background:rgba(247,183,51,.22);animation:aflo 17s ease-in-out infinite reverse}
+@keyframes aflo{50%{transform:translate(18px,26px) scale(1.08)}}
+.ahero{grid-area:hero;text-align:center;display:grid;justify-items:center;gap:12px}
+.alogo{width:min(200px,54%);height:auto;border-radius:22px;border:1px solid rgba(255,224,138,.3);box-shadow:0 0 0 7px rgba(247,183,51,.06),0 28px 70px -22px rgba(247,183,51,.55)}
+.aeyebrow{margin-top:8px;font:700 .72rem Inter,sans-serif;letter-spacing:.24em;color:var(--gold2)}
+.ah1{margin:0;font:800 clamp(1.9rem,8vw,3.3rem)/1.05 Inter,sans-serif;letter-spacing:-.035em;color:#fff}
+.ah1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.asub{margin:0;max-width:34ch;color:#c9c7da;font-size:1rem;line-height:1.5}
+.atypes{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:2px}
+.atypes span{padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,224,138,.28);font:600 .74rem Inter,sans-serif;color:#f3eed8;white-space:nowrap}
+.auth2 .authbox{grid-area:form;width:auto;margin:0;padding:22px 18px;border-radius:28px;border:1px solid rgba(255,224,138,.26);background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.035));box-shadow:0 34px 80px -30px #000,0 0 70px -24px rgba(247,183,51,.45),inset 0 1px 0 rgba(255,255,255,.08);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.auth2 .authbox h2{margin:16px 0 4px;font-size:1.55rem}
+.alock{margin-top:14px;text-align:center;font-size:.78rem;color:#9a98ad}
+.aextra{grid-area:extra;display:grid;gap:22px;justify-items:center}
+.adoc{position:relative;width:min(300px,86%);height:190px;display:grid;place-items:center}
+.paper{width:150px;height:186px;padding:16px 14px;border-radius:12px;background:linear-gradient(160deg,#fffdf6,#eee6cf);transform:rotate(-6deg);box-shadow:0 30px 50px -20px #000,0 0 0 1px rgba(255,255,255,.4) inset;display:grid;align-content:start;gap:7px;animation:apap 7s ease-in-out infinite}
+@keyframes apap{50%{transform:rotate(-3deg) translateY(-7px)}}
+.paper i{display:block;height:5px;border-radius:3px;background:#cfc7ae}
+.paper .pt{height:auto;background:none;font:800 .46rem Inter,sans-serif;letter-spacing:.14em;color:#8a6a1c;text-align:center;margin-bottom:4px}
+.paper .ph{height:9px;background:#e1b44b;width:46%}
+.w9{width:100%}.w8{width:86%}.w7{width:72%}.w6{width:58%}
+.fb{position:absolute;padding:7px 12px;border-radius:999px;font:700 .76rem Inter,sans-serif;color:#1b1305;background:var(--grad);box-shadow:0 12px 26px -10px rgba(247,183,51,.8);white-space:nowrap;animation:aflo 9s ease-in-out infinite}
+.f1{left:0;top:18px}.f2{right:0;top:70px;animation-delay:-3s}.f3{left:6px;bottom:8px;animation-delay:-6s;background:rgba(255,255,255,.92)}
+.aperks{list-style:none;margin:0;padding:0;display:grid;gap:12px;width:100%;max-width:460px}
+.aperks li{position:relative;padding-left:32px;color:#d4d2e4;font-size:.93rem;line-height:1.4}
+.aperks li:before{content:"✓";position:absolute;left:0;top:0;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:var(--grad);color:#1b1305;font-weight:800;font-size:.78rem}
+.aperks b{color:#fff}
+@media(min-width:900px){
+ .auth2{grid-template-columns:1.1fr .9fr;grid-template-areas:"hero form" "extra form";align-content:center;min-height:100vh;gap:30px 56px;padding:48px 32px}
+ .ahero{text-align:left;justify-items:start}.atypes span{padding:8px 14px;font-size:.84rem}.ah1{font-size:3.2rem}.alogo{width:260px}.atypes{justify-content:flex-start}
+ .aextra{justify-items:start;grid-template-columns:auto 1fr;align-items:center;gap:30px}.adoc{width:270px}
+ .auth2 .authbox{padding:30px 28px;align-self:center}
+}
+@media(prefers-reduced-motion:reduce){.auth2 .orb,.paper,.fb{animation:none}}
 </style>
 
 <div class="mesh" aria-hidden="true"></div>
@@ -278,10 +320,15 @@ button.ur{display:block;width:100%;text-align:left;background:rgba(255,255,255,.
 <div id="acct" hidden><span id="aemailtxt"></span><span id="acred"></span><button id="alogout" type="button" class="ghost">Sair</button></div></nav>
 
 <div id="notice" class="notice" hidden></div>
-<div id="authov" hidden><div class="authwrap">
-<aside class="authside"><img src="" alt="" id="authlogo" hidden>
-<h2>Seu trabalho acadêmico, do tema ao arquivo pronto.</h2>
-<ul><li><b>ABNT atualizada</b> com capa, sumário, citações e referências</li><li><b>Modelos por faculdade</b> para TCC, estágio, extensão e portfólio</li><li><b>Word e PDF</b> para baixar na hora</li><li><b>Pix automático</b>: pagou, liberou</li></ul></aside>
+<div id="authov" hidden><div class="auth2">
+<div class="orb o1" aria-hidden="true"></div><div class="orb o2" aria-hidden="true"></div>
+<section class="ahero">
+<img src="" alt="Máximus Assessoria Acadêmica" id="authlogo" class="alogo" hidden>
+<span class="aeyebrow">MXM TRABALHOS ACADÊMICOS</span>
+<h1 class="ah1">Do tema ao <em>arquivo pronto</em>.</h1>
+<p class="asub">Trabalhos completos, na norma ABNT e no modelo da sua faculdade, para você revisar, ajustar e entregar.</p>
+<div class="atypes" aria-label="Tipos de trabalho"><span>🎓 TCC</span><span>🏫 Estágio</span><span>🌱 Extensão</span><span>📘 Portfólio</span></div>
+</section>
 <div class="authbox">
 <div class="seg2" role="tablist"><button type="button" id="tabin" class="on">Entrar</button><button type="button" id="tabup">Criar conta</button></div>
 <h2 id="authtitle">Bem-vindo de volta</h2><p class="note" id="authsub" style="margin-top:0">Entre para gerar seus trabalhos e calcular horas.</p>
@@ -289,7 +336,14 @@ button.ur{display:block;width:100%;text-align:left;background:rgba(255,255,255,.
 <label for="apass">Senha</label><input id="apass" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
 <label class="chk" id="termsrow"><input type="checkbox" id="aterms"> <span>Li e aceito que devo revisar o trabalho antes de entregar, que respondo por ele, e que meus dados serão tratados conforme a LGPD.</span></label>
 <div class="authbtns"><button id="alogin" type="button" class="big">Entrar</button><button id="areg" type="button" class="big">Criar minha conta</button><button id="areset" type="button" class="link">Esqueci minha senha</button></div>
-<div class="note" id="amsg" role="status"></div></div></div></div>
+<div class="note" id="amsg" role="status"></div>
+<div class="alock">🔒 Seus dados ficam protegidos. Pagamento por Pix, sem cartão.</div></div>
+<section class="aextra">
+<div class="adoc" aria-hidden="true"><div class="paper"><i class="pt">TRABALHO ACADÊMICO</i><i class="pl w9"></i><i class="pl w7"></i><i class="pl w8"></i><i class="ph"></i><i class="pl w9"></i><i class="pl w6"></i><i class="pl w8"></i></div>
+<span class="fb f1">✓ ABNT</span><span class="fb f2">Word + PDF</span><span class="fb f3">Modelo da faculdade</span></div>
+<ul class="aperks"><li><b>Modelos por faculdade</b> para TCC, estágio, extensão e portfólio</li><li><b>Texto completo</b> com capa, citações e referências, nada de rascunho</li><li><b>Seus trabalhos ficam salvos</b> na conta, para editar quando quiser</li><li><b>Pix automático</b>: pagou, liberou</li></ul>
+</section>
+</div></div>
 
 <div id="pwov" hidden><div class="authwrap one"><div class="authbox"><h2>Crie sua nova senha</h2><p class="note" style="margin-top:0">Sua senha foi redefinida pelo suporte. Escolha uma senha nova para continuar.</p>
 <label for="npass">Nova senha (mínimo 6 caracteres)</label><input id="npass" type="password" autocomplete="new-password">
@@ -1242,6 +1296,8 @@ cuse('sample').then(s=>{if(!s&&API_URL&&!AUTH_ON)$('codebox').hidden=false});
 
 $('assinbtn').onclick=()=>showPay('assinatura');
 $('gtipo').addEventListener('change',()=>{try{showCred()}catch(e){}});
+
+{const l=$('authlogo'),h=document.querySelector('.herologo');if(l&&h){l.src=h.src;l.hidden=false}}
 
 fillTipos();
 </script>
