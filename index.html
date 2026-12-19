@@ -318,8 +318,8 @@ button.ur{display:block;width:100%;text-align:left;background:rgba(255,255,255,.
 body.adm-on{--bg:#1c2262;--line:rgba(255,255,255,.18);--mut:#c9cffa;color:#fff}
 body.adm-on .mesh{background:radial-gradient(720px 520px at 0 -6%,rgba(99,102,241,.6),transparent 62%),radial-gradient(640px 480px at 100% 2%,rgba(56,189,248,.34),transparent 60%),radial-gradient(720px 540px at 55% 108%,rgba(244,114,182,.28),transparent 62%),linear-gradient(165deg,#1a2062,#262c88 52%,#33288f)}
 body.adm-on .bar{background:rgba(30,36,110,.8)}
-body.adm-on #panelA .card{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);box-shadow:0 26px 60px -32px rgba(8,10,60,.9),inset 0 1px 0 rgba(255,255,255,.15)}
-body.adm-on #panelA input,body.adm-on #panelA textarea,body.adm-on #panelA select{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.26);color:#fff}
+body.adm-on .card{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);box-shadow:0 26px 60px -32px rgba(8,10,60,.9),inset 0 1px 0 rgba(255,255,255,.15)}
+body.adm-on input,body.adm-on textarea,body.adm-on select{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.26);color:#fff}
 body.adm-on .atabs{background:linear-gradient(180deg,#1f2670 70%,transparent)}
 body.adm-on .atabs button{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.2)!important;color:#e4e7ff!important}
 body.adm-on .atabs button.on{background:var(--grad)!important;color:#1b1305!important}
@@ -345,6 +345,45 @@ body.adm-on .st{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2
 body.adm-on .ev{border-bottom-color:rgba(255,255,255,.14)}body.adm-on .ei{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.14);flex:0 0 auto}
 body.adm-on .et small,body.adm-on .ed{color:#c9cffa}
 body.adm-on .urow,body.adm-on .ur{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}
+
+/* calculadora de horas v2 */
+.hstep{display:flex;align-items:center;gap:10px;margin:20px 0 10px;font:700 1rem Inter,sans-serif;color:#fff}.hstep b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--grad);color:#1b1305;font-size:.82rem;flex:0 0 auto}
+.hrow{display:flex;align-items:center;gap:10px}.hrow input{font:800 1.8rem Inter,sans-serif;text-align:center;max-width:170px;min-height:64px}.hrow .unit{font:600 1rem Inter,sans-serif;color:#d6dbff}
+.chipsr{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chipsr button{width:auto;min-height:42px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.22)!important;color:#e9ebff!important;box-shadow:none!important;font:600 .92rem Inter,sans-serif!important}
+.chipsr button.on{background:var(--grad)!important;color:#1b1305!important;border-color:transparent!important;box-shadow:0 10px 22px -12px rgba(247,183,51,.9)!important}
+.chipsr.big2 button{flex:1;min-width:58px;min-height:54px;font-size:1.05rem!important}
+details.adv{margin-top:18px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);padding:4px 14px 12px}details.adv>summary{cursor:pointer;font:600 .92rem Inter,sans-serif;padding:12px 0;color:#e9ebff;list-style:none}details.adv>summary::-webkit-details-marker{display:none}
+details.actcard>summary{cursor:pointer;font:700 1.02rem Inter,sans-serif;list-style:none}details.actcard>summary::-webkit-details-marker{display:none}details.actcard[open]>summary{margin-bottom:12px}
+.hhero{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:18px 14px;border-radius:22px;background:linear-gradient(135deg,#34d399,#38bdf8 55%,#6366f1);color:#fff;box-shadow:0 22px 40px -20px rgba(5,6,60,.9),inset 0 1px 0 rgba(255,255,255,.4)}
+.hd{text-align:center}.hd small{display:block;font:600 .74rem Inter,sans-serif;opacity:.92}.hd b{display:block;font:800 1.32rem/1.15 Inter,sans-serif;letter-spacing:-.02em;margin:4px 0 2px;white-space:nowrap}.hd em{font:500 .78rem Inter,sans-serif;font-style:normal;opacity:.92;text-transform:capitalize}
+.harr{font-size:1.4rem;opacity:.9}
+.hk{margin-top:14px}
+.tl{padding:6px 2px 4px}.tlt{font-size:.9rem;color:#e4e7ff;margin-bottom:10px}.tlt b{color:#fff}
+.tlr{position:relative;height:36px;border-radius:12px;background:linear-gradient(90deg,#27307e 0%,#3b6fe0 24%,#f9d56e 50%,#fb923c 74%,#27307e 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.tlr i{position:absolute;top:3px;bottom:3px;display:grid;place-items:center;border-radius:9px;background:#fff;color:#1b1305;font:800 .78rem Inter,sans-serif;font-style:normal;min-width:34px;box-shadow:0 6px 16px -4px rgba(0,0,0,.55)}
+.tlk{display:flex;justify-content:space-between;font-size:.7rem;color:#c9cffa;margin-top:5px}
+.cal{display:grid;grid-auto-flow:column;grid-auto-columns:92%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:thin}@media(min-width:700px){.cal{grid-auto-columns:calc(50% - 6px)}}
+.mo{scroll-snap-align:start;padding:12px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}.mh{font:700 .98rem Inter,sans-serif;text-transform:capitalize;margin-bottom:8px;color:#fff}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.mg b{text-align:center;font:600 .68rem Inter,sans-serif;color:#aab2ee;padding-bottom:3px}
+.mg i,.lgd i.d{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:10px;font:600 .82rem Inter,sans-serif;font-style:normal;color:#dfe3ff;background:rgba(255,255,255,.05)}.mg i.e{background:none}
+.mg i.out{opacity:.28}.mg i.on,.lgd i.on{background:var(--grad);color:#1b1305;font-weight:800;box-shadow:0 6px 14px -8px rgba(247,183,51,.9)}
+.mg i.part,.lgd i.part{background:rgba(247,183,51,.22);color:#ffe08a;box-shadow:inset 0 0 0 2px #f7b733;font-weight:800}
+.mg i.hol,.lgd i.hol{background:rgba(244,114,182,.3);color:#ffc2e0;box-shadow:inset 0 0 0 1px rgba(244,114,182,.7)}
+.mg i.ini:after,.mg i.fim:after{position:absolute;bottom:-5px;font-size:.62rem}.mg i.ini:after{content:"▶ início";right:-2px;left:-2px;text-align:center;background:#34d399;color:#06281c;border-radius:6px;font:800 .5rem Inter,sans-serif;padding:1px 0;bottom:-3px}.mg i.fim:after{content:"fim 🏁";right:-2px;left:-2px;text-align:center;background:#f472b6;color:#3a0820;border-radius:6px;font:800 .5rem Inter,sans-serif;padding:1px 0;bottom:-3px}
+.lgd{display:flex;flex-wrap:wrap;gap:14px;font-size:.78rem;color:#d6dbff;margin-top:6px}.lgd span{display:flex;align-items:center;gap:7px}.lgd i.d{width:18px;aspect-ratio:auto;height:18px;border-radius:6px}
+.ah small{font-weight:500;color:#c9cffa;margin-left:6px}
+.wks{display:flex;gap:6px;align-items:flex-end;overflow-x:auto;padding:4px 2px 6px}
+.wc{flex:1;min-width:30px;display:flex;flex-direction:column;align-items:center;gap:4px}.wc em{font:700 .72rem Inter,sans-serif;font-style:normal;color:#fff}.wc small{font-size:.68rem;color:#c9cffa}
+.wt{width:100%;height:96px;border-radius:9px;background:rgba(255,255,255,.1);display:flex;align-items:flex-end;overflow:hidden}.wt i{display:block;width:100%;border-radius:9px 9px 0 0;background:linear-gradient(180deg,#34d399,#38bdf8)}
+body.adm-on .sum{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#f1f2ff}
+body.adm-on .warn{background:rgba(251,146,60,.18);color:#ffd9b0;border:1px solid rgba(251,146,60,.4)}
+body.adm-on .tw{border-color:rgba(255,255,255,.2)}body.adm-on th{background:rgba(255,255,255,.14);color:#ffe08a}
+body.adm-on .days span{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#e4e7ff}
+body.adm-on .note{color:#c9cffa}
+body.adm-on label{color:#e4e7ff}
+@media(max-width:380px){.hd b{font-size:1.1rem}.hrow input{max-width:130px}}
+.mh{text-transform:none!important}.hd em{text-transform:none!important}.kp2.sm b{font-size:1.15rem}.chipsr.big2{flex-wrap:nowrap}.chipsr.big2 button{min-width:0;padding:8px 6px}
 </style>
 
 <div class="mesh" aria-hidden="true"></div>
@@ -451,25 +490,47 @@ body.adm-on .urow,body.adm-on .ur{background:rgba(255,255,255,.1);border-color:r
 </div>
 
 <div id="panelH" hidden>
-<section class="card"><h2><span class="ic">⏱️</span>Carga horária e horário</h2>
-<div class="g2"><div><label for="total">Carga total (h)</label><input id="total" type="number" min="1" step="0.5" value="150"></div>
-<div><label for="perday">Horas por dia (máx. 6)</label><select id="perday"></select></div>
-<div><label for="minday">Mínimo por dia (h)</label><select id="minday"><option value="0">Sem mínimo</option><option value="1">1 h</option><option value="2">2 h</option></select></div>
-<div><label for="start">Data de início</label><input id="start" type="date"></div>
-<div><label for="time">Horário de entrada</label><input id="time" type="time" value="07:00"></div></div>
-<label>Dias da semana</label><div class="days" id="wd"></div>
-<label for="skip">Dias que não vai (feriados, provas), um por linha: dd/mm/aaaa</label><textarea id="skip" rows="2" placeholder="15/02/2027"></textarea>
+<section class="card hcard"><h2><span class="ic">⏱️</span>Planeje seu estágio</h2>
+<p class="note" style="margin-top:0">Diga quantas horas são e quantas por dia. O app calcula quando você começa, quando termina e o horário de cada dia.</p>
+<div class="hstep"><b>1</b> Quantas horas tem o seu estágio?</div>
+<div class="hrow"><input id="total" type="number" min="1" step="0.5" value="150" inputmode="decimal" aria-label="Carga total em horas"><span class="unit">horas</span></div>
+<div class="chipsr" id="tchips"><button type="button" data-v="40">40</button><button type="button" data-v="60">60</button><button type="button" data-v="80">80</button><button type="button" data-v="100">100</button><button type="button" data-v="120">120</button><button type="button" data-v="150">150</button><button type="button" data-v="200">200</button><button type="button" data-v="400">400</button></div>
+<div class="hstep"><b>2</b> Quantas horas por dia?</div>
+<div class="chipsr big2" id="pdchips"><button type="button" data-v="2">2 h</button><button type="button" data-v="3">3 h</button><button type="button" data-v="4">4 h</button><button type="button" data-v="5">5 h</button><button type="button" data-v="6">6 h</button></div>
+<select id="perday" hidden></select>
+<div class="note" style="margin-top:6px">Lei do Estágio: no máximo 6 h por dia e 30 h por semana.</div>
+<div class="hstep"><b>3</b> Quando você começa e a que horas entra?</div>
+<div class="g2"><div><label for="start">Data de início</label><input id="start" type="date"></div><div><label for="time">Horário de entrada</label><input id="time" type="time" value="07:00"></div></div>
+<div class="chipsr" id="tnchips"><button type="button" data-t="07:00">🌅 Manhã 07:00</button><button type="button" data-t="13:00">☀️ Tarde 13:00</button><button type="button" data-t="19:00">🌙 Noite 19:00</button></div>
+<div class="hstep"><b>4</b> Em quais dias da semana?</div>
+<div class="days" id="wd"></div>
+<details class="adv"><summary>⚙️ Mais opções: feriados, folgas e mínimo por dia</summary>
+<label for="minday">Mínimo por dia</label><select id="minday"><option value="0">Sem mínimo</option><option value="1">1 h</option><option value="2">2 h</option></select>
+<label for="skip">Dias que não vai (provas, folgas), um por linha: dd/mm/aaaa</label><textarea id="skip" rows="2" placeholder="15/02/2027"></textarea>
 <label class="chk"><input type="checkbox" id="nfer" checked> <span>Pular feriados nacionais fixos (1/1, 21/4, 1/5, 7/9, 12/10, 2/11, 15/11, 20/11, 25/12)</span></label>
-<div class="note">Lei do Estágio: no máximo 6 h por dia e 30 h por semana. Algumas faculdades exigem também mínimo por dia (UNIGRANDE: 2 h). O app respeita tudo sozinho.</div></section>
+<div class="note">Algumas faculdades exigem mínimo por dia (UNIGRANDE: 2 h). O app respeita tudo sozinho.</div></details></section>
 
-<section class="card"><h2><span class="ic">🧩</span>Divisão por atividade</h2><div id="acts"></div>
-<button class="ghost" id="addact" type="button">+ Adicionar atividade</button>
-<div class="note">Para estágio sem divisão, deixe uma só linha.</div></section>
-
-<section class="card"><h2><span class="ic">📅</span>Resultado</h2><div id="warn"></div>
-<div class="stats"><div class="stat"><b id="s_dias">-</b><small>dias úteis</small></div><div class="stat"><b id="s_hdia">-</b><small>por dia</small></div><div class="stat"><b id="s_hor">-</b><small>horário</small></div><div class="stat"><b id="s_per">-</b><small>período</small></div></div><div class="sum" id="sum"></div>
+<section class="card hres"><div id="warn"></div>
+<div class="emp" id="hempty" hidden></div>
+<div id="hbody">
+<div class="hhero"><div class="hd"><small>Você começa em</small><b id="h_ini">-</b><em id="h_inis"></em></div><div class="harr" aria-hidden="true">➜</div><div class="hd"><small>Você termina em</small><b id="h_fim">-</b><em id="h_fims"></em></div></div>
+<div class="kps hk" id="hk"></div>
+<h3 class="ah">Seu horário em cada dia</h3>
+<div class="tl"><div class="tlt" id="tlt"></div><div class="tlr"><i id="tlb"></i></div><div class="tlk"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div></div>
+<h3 class="ah">Calendário do estágio</h3>
+<div class="cal" id="cal"></div>
+<div class="lgd"><span><i class="d on"></i>Dia de estágio</span><span><i class="d part"></i>Dia com menos horas</span><span><i class="d hol"></i>Feriado ou folga</span></div>
+<h3 class="ah">Horas por semana <small>limite de 30 h</small></h3>
+<div class="wks" id="wkbars"></div>
+<details class="adv"><summary>📋 Ver dia a dia (tabela)</summary><div class="tw"><table><thead><tr><th>Data</th><th>Dia</th><th>Horário</th><th>Horas</th><th>Atividade</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+<h3 class="ah">Resumo para lançar no sistema da faculdade</h3>
+<div class="sum" id="sum"></div>
 <div class="row2"><button id="copy" type="button" class="big">Copiar resumo</button><span class="note" id="cmsg"></span></div>
-<div class="tw"><table><thead><tr><th>Data</th><th>Dia</th><th>Horário</th><th>Horas</th><th>Atividade</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</div></section>
+
+<details class="card actcard"><summary>🧩 Divisão por atividade (opcional)</summary><div id="acts"></div>
+<button class="ghost" id="addact" type="button">+ Adicionar atividade</button>
+<div class="note">Para estágio sem divisão, deixe uma só linha.</div></details>
 </div>
 
 <div id="panelA" hidden>
@@ -683,15 +744,43 @@ function syncTotal(){const s=[...document.querySelectorAll('.ah')].reduce((a,e)=
 function feriados(){if(!$('nfer').checked||!$('start').value)return[];const y=+$('start').value.slice(0,4),o=[];for(let a=y;a<=y+1;a++)['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25'].forEach(m=>o.push(a+'-'+m));return o}
 function skipList(){return feriados().concat( $('skip').value.split(/\n|,/).map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?`${m[3]}-${pad(+m[2])}-${pad(+m[1])}`:null}).filter(Boolean))}
 let lastText='';
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const DIAL=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+function rescaleActs(){const a=[...document.querySelectorAll('.act')],T=+$('total').value;if(!a.length||!(T>0))return;if(a.length===1){a[0].querySelector('.ah').value=T;return}
+ const hs=a.map(x=>+x.querySelector('.ah').value||0),S=hs.reduce((p,c)=>p+c,0);if(S<=0)return;let acc=0;
+ a.forEach((x,i)=>{let v=i===a.length-1?T-acc:Math.round(T*hs[i]/S*2)/2;v=Math.max(0,Math.round(v*100)/100);acc+=v;x.querySelector('.ah').value=v})}
+function syncChips(){const tv=+$('total').value,pv=+$('perday').value;document.querySelectorAll('#tchips button').forEach(b=>b.classList.toggle('on',+b.dataset.v===tv));document.querySelectorAll('#pdchips button').forEach(b=>b.classList.toggle('on',+b.dataset.v===pv));document.querySelectorAll('#tnchips button').forEach(b=>b.classList.toggle('on',b.dataset.t===$('time').value))}
+function calHTML(r,skipSet){
+ const map={};r.days.forEach(d=>map[isoD(d.date)]=d);const f=r.first.date,l=r.last.date,fk=isoD(f),lk=isoD(l);let y=f.getFullYear(),m=f.getMonth();const out=[];
+ while(y<l.getFullYear()||(y===l.getFullYear()&&m<=l.getMonth())){
+  const nd=new Date(y,m+1,0).getDate(),off=new Date(y,m,1).getDay();let c='';for(let i=0;i<off;i++)c+='<i class="e"></i>';
+  for(let d=1;d<=nd;d++){const dt=new Date(y,m,d),k=isoD(dt),x=map[k];let cl='d',t='';
+   if(x){cl+=x.hours<r.perDay?' part':' on';t=DNL[dt.getDay()]+', '+fmtDate(dt)+': das '+x.start+' às '+x.end+' ('+x.hours+' h)'}
+   else if(dt>=f&&dt<=l&&skipSet.has(k)){cl+=' hol';t=fmtDate(dt)+': feriado ou dia sem estágio'}
+   else if(dt<f||dt>l)cl+=' out';
+   if(x&&k===fk)cl+=' ini';if(x&&k===lk)cl+=' fim';
+   c+='<i class="'+cl+'" title="'+t+'">'+d+'</i>'}
+  out.push('<div class="mo"><div class="mh">'+MESES[m]+' de '+y+'</div><div class="mg"><b>D</b><b>S</b><b>T</b><b>Q</b><b>Q</b><b>S</b><b>S</b>'+c+'</div></div>');
+  m++;if(m>11){m=0;y++}
+ }
+ return out.join('')}
 function run(){
  const wds=[0,1,2,3,4,5,6].filter(n=>$('wd'+n).checked);
  const acts=[...document.querySelectorAll('.act')].map(d=>({name:d.querySelector('.an').value||'Atividade',hours:+d.querySelector('.ah').value||0})).filter(a=>a.hours>0);
- const w=$('warn');w.innerHTML='';
- if(!$('start').value||!wds.length||!(+$('total').value>0)){$('sum').textContent='Preencha data de início, dias da semana e carga total.';$('rows').innerHTML='';['s_dias','s_hdia','s_hor','s_per'].forEach(i=>$(i).textContent='-');return}
+ const w=$('warn');w.innerHTML='';syncChips();
+ if(!$('start').value||!wds.length||!(+$('total').value>0)){$('hbody').hidden=true;$('hempty').hidden=false;$('hempty').textContent='Preencha a carga total, a data de início e os dias da semana para ver o seu plano.';lastText='';return}
  const r=calc({total:+$('total').value,perDay:+$('perday').value,start:$('start').value,time:$('time').value||'07:00',weekdays:wds,skip:skipList(),activities:acts,minDay:+$('minday').value||0});
+ $('hbody').hidden=false;$('hempty').hidden=true;
  r.warnings.forEach(x=>{const p=document.createElement('div');p.className='warn';p.textContent=x;w.appendChild(p)});
- $('s_dias').textContent=r.count;$('s_hdia').textContent=r.perDay+' h';$('s_hor').textContent=r.first.start+' às '+r.first.end;$('s_per').textContent=fmtDate(r.first.date).slice(0,5)+' a '+fmtDate(r.last.date).slice(0,5);
- const mx=Math.max(...Object.values(r.weeks));
+ const skipSet=new Set(skipList()),weeks=Object.keys(r.weeks).length,corr=Math.round((r.last.date-r.first.date)/86400000)+1,mx=Math.max(...Object.values(r.weeks));
+ $('h_ini').textContent=fmtDate(r.first.date);$('h_inis').textContent=DIAL[r.first.date.getDay()];$('h_fim').textContent=fmtDate(r.last.date);$('h_fims').textContent=DIAL[r.last.date.getDay()];
+ const kp=(c,i,l,v,s)=>'<div class="kp2 '+c+'"><span class="kic">'+i+'</span><small>'+l+'</small><b>'+v+'</b><em>'+s+'</em></div>';
+ $('hk').innerHTML=kp('c-sky','📅','Dias de estágio',r.count,'em '+weeks+' semana'+(weeks>1?'s':''))+kp('c-gold sm','⏰','Horário',r.first.start+' → '+r.first.end,r.perDay+' h por dia')+kp('c-vio','🗓️','Duração',corr+' dias','do primeiro ao último dia')+kp('c-mint','✅','Carga total',(+$('total').value)+' h','maior semana: '+mx+' h');
+ const st=parseT(r.first.start),en=st+Math.round(r.perDay*60);
+ $('tlt').innerHTML='<b>Entrada '+r.first.start+'</b> · <b>Saída '+r.first.end+'</b> · '+r.perDay+' h por dia';
+ const tb=$('tlb');tb.style.left=(st/14.4).toFixed(2)+'%';tb.style.width=Math.max(2,(en-st)/14.4).toFixed(2)+'%';tb.textContent=r.perDay+' h';
+ $('cal').innerHTML=calHTML(r,skipSet);
+ $('wkbars').innerHTML=Object.entries(r.weeks).sort().map(([k,h],i)=>{const a=parseISO(k),b=new Date(a);b.setDate(b.getDate()+6);return '<div class="wc" title="Semana de '+fmtDate(a).slice(0,5)+' a '+fmtDate(b).slice(0,5)+': '+h+' h"><em>'+h+'</em><div class="wt"><i style="height:'+Math.max(6,Math.min(100,h/30*100)).toFixed(0)+'%"></i></div><small>S'+(i+1)+'</small></div>'}).join('');
  const dias=wds.map(n=>DNL[n]).join(', ');
  lastText=`Lançar no sistema da faculdade:\nPeríodo: ${fmtDate(r.first.date)} a ${fmtDate(r.last.date)}\nDias da semana: ${dias}\nHorário: das ${r.first.start} às ${r.first.end} (${r.perDay} h por dia)\nDias de estágio: ${r.count}\nMaior semana: ${mx} h (limite 30 h)`+(r.last.hours<r.perDay?`\nÚltimo dia (${fmtDate(r.last.date)}): das ${r.last.start} às ${r.last.end} (${r.last.hours} h)`:'')+(()=>{const f=skipList().map(parseISO).filter(x=>x>r.first.date&&x<r.last.date);return f.length?`\nDias sem estágio no período: ${f.map(fmtDate).join(', ')}`:''})();
  $('sum').textContent=lastText;
@@ -702,6 +791,10 @@ $('inst').onchange=fillTipos;$('tipo').onchange=applyPreset;
 ['total','perday','minday','start','time','skip','nfer'].forEach(i=>$(i).addEventListener('input',run));
 document.querySelectorAll('#wd input').forEach(e=>e.addEventListener('change',run));
 $('addact').onclick=()=>{addAct('Nova atividade',0)};
+$('tchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('total').value=b.dataset.v;rescaleActs();run()};
+$('pdchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('perday').value=b.dataset.v;run()};
+$('tnchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('time').value=b.dataset.t;run()};
+$('total').addEventListener('input',()=>{rescaleActs();run()});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lastText);$('cmsg').textContent='Copiado.'}catch(e){$('cmsg').textContent='Selecione o texto e copie.'}};
 const SECS={
  "Estágio supervisionado":[
@@ -1305,7 +1398,7 @@ cuse('sample').then(s=>{if(!s&&API_URL&&!AUTH_ON)$('codebox').hidden=false});
 
 /* ---- interface v2: abas, modo de login ---- */
 (function(){
- const show=(w)=>{const m={G:'panelG',H:'panelH',A:'panelA'};Object.keys(m).forEach(k=>{$(m[k]).hidden=k!==w;$('tab'+k).classList.toggle('on',k===w);$('tab'+k).setAttribute('aria-selected',k===w)});$('faculdade').hidden=w==='A';document.body.classList.toggle('adm-on',w==='A');document.querySelector('.hero2').hidden=w==='A';if(w==='A')admRender()};
+ const show=(w)=>{const m={G:'panelG',H:'panelH',A:'panelA'};Object.keys(m).forEach(k=>{$(m[k]).hidden=k!==w;$('tab'+k).classList.toggle('on',k===w);$('tab'+k).setAttribute('aria-selected',k===w)});$('faculdade').hidden=w==='A';document.body.classList.toggle('adm-on',w==='A'||w==='H');document.querySelector('.hero2').hidden=(w==='A'||w==='H');if(w==='A')admRender()};
  $('tabG').onclick=()=>show('G');$('tabH').onclick=()=>show('H');$('tabA').onclick=()=>{show('A');window.scrollTo({top:0,behavior:'smooth'})};
  const mode=(up)=>{
   $('tabin').classList.toggle('on',!up);$('tabup').classList.toggle('on',up);
