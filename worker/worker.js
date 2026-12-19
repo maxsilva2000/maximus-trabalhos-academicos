@@ -112,7 +112,7 @@ async function quota(env, code) {
 const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const b64e = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
 const LABEL = { tcc: 'TCC', estagio: 'Estágio', portfolio: 'Portfólio', extensao: 'Projeto de extensão' };
-const prices = env => ({ tcc: 590, estagio: 290, portfolio: 290, extensao: 250, ...JSON.parse(env.PRICES || '{}') });
+const pricesBase = env => ({ tcc: 590, estagio: 290, portfolio: 290, extensao: 250, ...JSON.parse(env.PRICES || '{}') });
 let jwksCache = { at: 0, keys: null };
 async function verifyFirebase(env, token) {
   const [h, p, sig] = String(token || '').split('.');
@@ -131,6 +131,16 @@ async function verifyFirebase(env, token) {
   if (!(await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(sig), new TextEncoder().encode(h + '.' + p)))) throw new Error('token');
   return { uid: pay.sub, email: pay.email || '', verified: !!pay.email_verified };
 }
+
+const pricesOf = async env => { let o = {}; try { o = JSON.parse((await env.DB.get('cfg:prices')) || '{}'); } catch {} return { ...pricesBase(env), ...o }; };
+// registro de eventos: a chave ordena do mais novo para o mais antigo e os dados vão nos metadados (listagem barata)
+async function evAdd(env, t, data = {}) {
+  try {
+    const at = Date.now();
+    await env.DB.put('ev:' + String(9e12 - at).padStart(13, '0') + ':' + Math.random().toString(36).slice(2, 6), '1', { metadata: { t, at, ...data }, expirationTtl: 86400 * 400 });
+  } catch {}
+}
+async function evList(env, max = 1000) { return (await env.DB.list({ prefix: 'ev:', limit: max })).keys.map(k => k.metadata).filter(Boolean); }
 const isAdmin = (env, u) => (env.ADMIN_EMAILS || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean).includes(u.email.toLowerCase());
 const getN = async (env, k) => parseInt((await env.DB.get(k)) || '0', 10);
 const credKey = (uid, prod) => 'cred:' + uid + ':' + prod;
@@ -144,9 +154,11 @@ async function settle(env, payId) {
   if (!r.ok) return false;
   const p = await r.json();
   const [uid, prod] = String(p.external_reference || '').split('|');
-  if (p.status !== 'approved' || !uid || !LABEL[prod] || Number(p.transaction_amount) < prices(env)[prod]) return false;
+  if (p.status !== 'approved' || !uid || !LABEL[prod] || Number(p.transaction_amount) < (await pricesOf(env))[prod]) return false;
   await env.DB.put('paid:' + payId, '1');
   await addCred(env, uid, prod, 1);
+  const ur = JSON.parse((await env.DB.get('user:' + uid)) || '{}');
+  await evAdd(env, 'pay', { uid, email: ur.email || '', prod, amount: Number(p.transaction_amount), payId: String(payId) });
   return true;
 }
 async function reconcile(env, uid) {
@@ -182,6 +194,7 @@ async function pushMsg(env, uid, from, text) {
 async function touchUser(env, u, patch = {}) {
   const k = 'user:' + u.uid, cur = JSON.parse((await env.DB.get(k)) || 'null') || { email: u.email, at: Date.now() };
   const nu = { ...cur, email: u.email, ...patch };
+  if (!(await env.DB.get(k))) await evAdd(env, 'signup', { uid: u.uid, email: u.email });
   if (JSON.stringify(nu) !== JSON.stringify(cur) || !(await env.DB.get(k))) await env.DB.put(k, JSON.stringify(nu)); // evita gravações à toa (limite do plano grátis)
   return nu;
 }
@@ -191,12 +204,13 @@ async function account(request, env, path, h) {
   catch { return json({ error: 'Faça login para continuar.' }, 401, h); }
   const admin = isAdmin(env, u) && u.verified;
   let body = {}; try { body = await request.json(); } catch {}
-  const pr = prices(env);
+  const pr = await pricesOf(env);
 
+  if (!admin) { const br = JSON.parse((await env.DB.get('user:' + u.uid)) || '{}'); if (br.blocked) return json({ error: 'Conta bloqueada. Fale com o suporte.' }, 403, h); }
   if (path === '/me') {
     if (env.MP_ACCESS_TOKEN) await reconcile(env, u.uid);
     const rec = await touchUser(env, u);
-    return json({ email: u.email, credits: await credits(env, u.uid), prices: pr, labels: LABEL, admin, mustChange: !!(await env.DB.get('must:' + u.uid)), unread: !!(await env.DB.get('unreadu:' + u.uid)) }, 200, h);
+    return json({ email: u.email, credits: await credits(env, u.uid), prices: pr, labels: LABEL, notice: (await env.DB.get('cfg:notice')) || '', admin, mustChange: !!(await env.DB.get('must:' + u.uid)), unread: !!(await env.DB.get('unreadu:' + u.uid)) }, 200, h);
   }
   if (path === '/me/pwchanged') { await env.DB.delete('must:' + u.uid); return json({ ok: true }, 200, h); }
 
@@ -220,6 +234,7 @@ async function account(request, env, path, h) {
       await addCred(env, u.uid, prod, -1);
     }
     const jobId = crypto.randomUUID();
+    await evAdd(env, 'job', { uid: u.uid, email: u.email, prod, admin, inst: String(body.inst || '').slice(0, 40) });
     await env.DB.put('job:' + jobId, JSON.stringify({ uid: u.uid, left: parseInt(env.JOB_CALLS || '40', 10) }), { expirationTtl: 21600 });
     return json({ jobId }, 200, h);
   }
@@ -243,24 +258,73 @@ async function account(request, env, path, h) {
     if (!admin) return json({ error: 'Acesso negado.' }, 403, h);
     if (path === '/admin/users') {
       const ks = (await env.DB.list({ prefix: 'user:', limit: 500 })).keys, out = [];
-      for (const k of ks) { const uid = k.name.slice(5), rec = JSON.parse((await env.DB.get(k.name)) || '{}'); out.push({ uid, email: rec.email, at: rec.at, unread: !!rec.unread, credits: await credits(env, uid) }); }
+      for (const k of ks) { const uid = k.name.slice(5), rec = JSON.parse((await env.DB.get(k.name)) || '{}'); out.push({ uid, email: rec.email, at: rec.at, unread: !!rec.unread, blocked: !!rec.blocked, credits: await credits(env, uid) }); }
       return json({ users: out }, 200, h);
+    }
+    if (path === '/admin/overview') {
+      const evs = await evList(env, 1000), now = Date.now(), DAY = 864e5, off = -4 * 36e5;
+      const dkey = t => new Date(t + off).toISOString().slice(0, 10), today = dkey(now), month = today.slice(0, 7);
+      const keys = (await env.DB.list({ prefix: 'user:', limit: 1000 })).keys;
+      let unread = 0, blocked = 0;
+      for (const k of keys) { const r = JSON.parse((await env.DB.get(k.name)) || '{}'); if (r.unread) unread++; if (r.blocked) blocked++; }
+      const pays = evs.filter(e => e.t === 'pay'), jobs = evs.filter(e => e.t === 'job');
+      const sum = a => a.reduce((s, e) => s + (e.amount || 0), 0);
+      const days = []; for (let i = 13; i >= 0; i--) { const d = dkey(now - i * DAY); days.push({ d, works: jobs.filter(e => dkey(e.at) === d).length, pays: pays.filter(e => dkey(e.at) === d).length, signups: evs.filter(e => e.t === 'signup' && dkey(e.at) === d).length }); }
+      const by = (a, f) => { const o = {}; a.forEach(e => { const k = f(e) || '-'; o[k] = (o[k] || 0) + 1; }); return Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, 8); };
+      const cfg = { order: (env.PROVIDERS || DEFAULT_ORDER).split(',').map(s => s.trim()), anthropic: !!env.ANTHROPIC_API_KEY, gemini: !!env.GEMINI_API_KEY, groq: !!env.GROQ_API_KEY, openrouter: !!env.OPENROUTER_API_KEY, mercadopago: !!env.MP_ACCESS_TOKEN, firebase: !!env.FIREBASE_SA, senhaPadrao: !!env.DEFAULT_PASSWORD };
+      return json({ students: keys.length, unread, blocked, revenue: { total: sum(pays), month: sum(pays.filter(e => dkey(e.at).startsWith(month))), today: sum(pays.filter(e => dkey(e.at) === today)), count: pays.length }, works: { total: jobs.length, paying: jobs.filter(e => !e.admin).length, byProd: by(jobs, e => LABEL[e.prod] || e.prod), byInst: by(jobs, e => e.inst) }, days, recent: evs.slice(0, 15), cfg, prices: await pricesOf(env), notice: (await env.DB.get('cfg:notice')) || '', truncated: evs.length >= 1000 }, 200, h);
+    }
+    if (path === '/admin/events') {
+      let evs = await evList(env, 1000);
+      if (body.type) evs = evs.filter(e => e.t === body.type);
+      if (body.uid) evs = evs.filter(e => e.uid === body.uid);
+      return json({ events: evs.slice(0, Math.min(parseInt(body.limit || 100, 10), 300)) }, 200, h);
+    }
+    if (path === '/admin/prices') {
+      const cur = JSON.parse((await env.DB.get('cfg:prices')) || '{}'), np = body.prices || {};
+      for (const p of Object.keys(LABEL)) { const v = Number(np[p]); if (np[p] != null && v >= 1 && v <= 5000) cur[p] = Math.round(v * 100) / 100; }
+      await env.DB.put('cfg:prices', JSON.stringify(cur)); await evAdd(env, 'adm', { act: 'preços', by: u.email });
+      return json({ prices: await pricesOf(env) }, 200, h);
+    }
+    if (path === '/admin/notice') {
+      const t = String(body.text || '').trim().slice(0, 300);
+      if (t) await env.DB.put('cfg:notice', t); else await env.DB.delete('cfg:notice');
+      return json({ notice: t }, 200, h);
+    }
+    if (path === '/admin/aitest') {
+      const order = (env.PROVIDERS || DEFAULT_ORDER).split(',').map(s => s.trim()).filter(n => PROVIDERS[n] && env[KEYS[n]]), out = [];
+      for (const name of order) { const t0 = Date.now(); try { const r = await withTimeout(PROVIDERS[name](env, 'Responda apenas: ok'), 30000); out.push({ name, ok: !!r, ms: Date.now() - t0 }); } catch (e) { out.push({ name, ok: false, ms: Date.now() - t0, erro: String(e.message).slice(0, 60) }); } }
+      return json({ results: out }, 200, h);
     }
     const uid = String(body.uid || '');
     if (!uid) return json({ error: 'Aluno não informado.' }, 400, h);
+    if (path === '/admin/user') {
+      const rec = JSON.parse((await env.DB.get('user:' + uid)) || '{}');
+      return json({ uid, email: rec.email, at: rec.at, blocked: !!rec.blocked, credits: await credits(env, uid), messages: await msgs(env, uid), events: (await evList(env, 1000)).filter(e => e.uid === uid).slice(0, 40) }, 200, h);
+    }
+    if (path === '/admin/block') {
+      if (uid === u.uid) return json({ error: 'Você não pode bloquear a própria conta.' }, 400, h);
+      const rec = JSON.parse((await env.DB.get('user:' + uid)) || '{}'); rec.blocked = !!body.block; await env.DB.put('user:' + uid, JSON.stringify(rec));
+      try { if (env.FIREBASE_SA) await fbAdmin(env, 'update', { localId: uid, disableUser: !!body.block }); } catch {}
+      await evAdd(env, 'adm', { act: body.block ? 'bloqueio' : 'desbloqueio', uid, email: rec.email, by: u.email });
+      return json({ ok: true, blocked: !!body.block }, 200, h);
+    }
     if (path === '/admin/grant') {
       const prod = body.produto, n = Math.min(Math.max(parseInt(body.n || 1, 10), -20), 20);
       if (!LABEL[prod]) return json({ error: 'Produto inválido.' }, 400, h);
-      await addCred(env, uid, prod, n); return json({ credits: await credits(env, uid) }, 200, h);
+      await addCred(env, uid, prod, n); { const gr = JSON.parse((await env.DB.get('user:' + uid)) || '{}'); await evAdd(env, 'adm', { act: 'crédito ' + (n > 0 ? '+' : '') + n + ' ' + (LABEL[prod] || prod), uid, email: gr.email, by: u.email }); }
+      return json({ credits: await credits(env, uid) }, 200, h);
     }
     if (path === '/admin/reset') {
       if (!env.FIREBASE_SA || !env.DEFAULT_PASSWORD) return json({ error: 'Conta de serviço ou senha padrão não configuradas.' }, 500, h);
       await fbAdmin(env, 'update', { localId: uid, password: env.DEFAULT_PASSWORD });
-      await env.DB.put('must:' + uid, '1'); return json({ ok: true }, 200, h);
+      await env.DB.put('must:' + uid, '1'); { const rr = JSON.parse((await env.DB.get('user:' + uid)) || '{}'); await evAdd(env, 'adm', { act: 'senha redefinida', uid, email: rr.email, by: u.email }); }
+      return json({ ok: true }, 200, h);
     }
     if (path === '/admin/delete') {
       if (!env.FIREBASE_SA) return json({ error: 'Conta de serviço não configurada.' }, 500, h);
       if (uid === u.uid) return json({ error: 'Você não pode excluir a própria conta.' }, 400, h);
+      { const dr = JSON.parse((await env.DB.get('user:' + uid)) || '{}'); await evAdd(env, 'adm', { act: 'aluno excluído', uid, email: dr.email, by: u.email }); }
       await fbAdmin(env, 'delete', { localId: uid });
       for (const p of Object.keys(LABEL)) await env.DB.delete(credKey(uid, p));
       for (const k of ['user:', 'msg:', 'pend:', 'must:', 'unreadu:']) await env.DB.delete(k + uid);

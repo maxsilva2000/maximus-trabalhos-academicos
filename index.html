@@ -238,11 +238,40 @@ input[type=checkbox]{min-height:0!important;padding:0!important;width:22px!impor
 #instlist button:hover,#instlist button:focus-visible{background:rgba(139,123,255,.16)!important}
 #wznav .ghost{background:rgba(255,255,255,.06)!important;color:#fff!important}
 .picked .ghost{background:rgba(255,255,255,.08)!important;color:#fff!important}
+.seg.three{grid-template-columns:1fr 1fr 1fr}.seg.three button{font-size:.85rem!important;padding:8px 4px;flex-direction:column;gap:2px;min-height:54px}
+@media(min-width:620px){.seg.three button{flex-direction:row;gap:8px;font-size:.98rem!important}}
+.notice{background:linear-gradient(90deg,rgba(247,183,51,.2),rgba(139,123,255,.2));border-bottom:1px solid rgba(247,183,51,.45);padding:10px 16px;text-align:center;font:600 .88rem Inter,sans-serif;color:#fff}
+.atop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 2px 10px}.atop h2{font:800 1.25rem Inter,sans-serif;margin:0}.atop .ghost{width:auto;min-height:40px;padding:8px 14px}
+.atabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:6px;scrollbar-width:none;position:sticky;top:61px;z-index:15;background:linear-gradient(180deg,var(--bg) 70%,transparent)}.atabs::-webkit-scrollbar{display:none}
+.atabs button{flex:0 0 auto;width:auto;min-height:42px;padding:8px 14px;font-size:.88rem!important;background:rgba(255,255,255,.06)!important;color:var(--mut)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:999px}
+.atabs button.on{background:var(--grad)!important;color:#1b1305!important;border-color:transparent!important}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(min-width:700px){.kpis{grid-template-columns:repeat(3,1fr)}}
+.kpi{padding:14px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line)}.kpi small{display:block;color:var(--mut);font-size:.76rem;margin-bottom:4px}.kpi b{font:800 1.45rem Inter,sans-serif}
+.kpi.g{background:rgba(74,222,154,.1);border-color:rgba(74,222,154,.4)}.kpi.g b{color:#7ff0b8}.kpi.w{background:rgba(247,183,51,.12);border-color:rgba(247,183,51,.45)}.kpi.w b{color:var(--gold2)}
+.ah{font:700 .95rem Inter,sans-serif;color:var(--gold2);margin:20px 0 8px}
+.chart{display:flex;align-items:flex-end;gap:5px;height:130px;padding:8px 4px 0}.bc{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.bc i{display:block;width:100%;min-height:3px;border-radius:6px 6px 2px 2px;background:var(--grad)}.bc u{position:absolute;top:0;width:8px;height:8px;border-radius:50%;background:#4ade9a}.bc small{font-size:.62rem;color:var(--mut);margin-top:4px}
+.g2s{display:grid;grid-template-columns:1fr;gap:6px}@media(min-width:620px){.g2s{grid-template-columns:1fr 1fr;gap:18px}}
+.rk{display:flex;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.04);margin-bottom:6px;font-size:.9rem}
+.sts{display:flex;flex-wrap:wrap;gap:8px}.st{padding:6px 11px;border-radius:999px;font:600 .78rem Inter,sans-serif;background:rgba(255,255,255,.05);border:1px solid var(--line)}.st.ok{color:#7ff0b8;border-color:rgba(74,222,154,.4)}.st.off{color:var(--mut)}
+.ev{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}.ev:last-child{border:0}.ei{font-size:1.2rem}.et{flex:1;min-width:0;font-size:.9rem}.et small{color:var(--mut);word-break:break-all}.ed{color:var(--mut);white-space:nowrap}
+button.ur{display:block;width:100%;text-align:left;background:rgba(255,255,255,.045)!important;color:#fff!important;border:1px solid var(--line)!important;border-radius:16px;padding:13px 14px;margin-bottom:10px;min-height:0;box-shadow:none!important}
+.ur .un{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ur .un b{word-break:break-all;font-size:.98rem}.ur small{color:var(--mut)}
+.chp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chp span{padding:3px 9px;border-radius:999px;font:600 .72rem Inter,sans-serif;background:rgba(255,255,255,.06);color:var(--mut)}.chp span.on{background:rgba(74,222,154,.16);color:#7ff0b8}
+.badge.bk{background:#ff8a80}
+.uh h3{font:800 1.15rem Inter,sans-serif;margin:10px 0 2px;word-break:break-all}.uh small{color:var(--mut)}
+.cgrid{display:grid;gap:8px}.cs{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.045)}.cs span{flex:1}.cs b{min-width:28px;text-align:center;font-size:1.1rem}
+.cs button{width:44px!important;min-height:44px!important;padding:0!important;font-size:1.3rem!important}
+.uact{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}@media(min-width:560px){.uact{grid-template-columns:repeat(3,1fr)}}
+.uact button.danger,#panelA button.danger{background:transparent!important;color:#ff8a80!important;border:1px solid rgba(255,138,128,.55)!important;box-shadow:none!important}
+#panelA .ghost{background:rgba(255,255,255,.07)!important;color:#fff!important}
+#aq{margin-bottom:0}
 </style>
 <div class="mesh" aria-hidden="true"></div>
 <nav class="bar"><a class="brand" href="#top" aria-label="MXM TRABALHOS ACADÊMICOS"><span class="mk">MXM</span><span class="bn">MXM TRABALHOS<small>ACADÊMICOS</small></span></a>
-<div id="acct" hidden><button id="admbtn" type="button" class="devbtn" hidden>⚙ Painel</button><span id="aemailtxt"></span><span id="acred"></span><button id="alogout" type="button" class="ghost">Sair</button></div></nav>
+<div id="acct" hidden><span id="aemailtxt"></span><span id="acred"></span><button id="alogout" type="button" class="ghost">Sair</button></div></nav>
 
+<div id="notice" class="notice" hidden></div>
 <div id="authov" hidden><div class="authwrap">
 <aside class="authside"><img src="" alt="" id="authlogo" hidden>
 <h2>Seu trabalho acadêmico, do tema ao arquivo pronto.</h2>
@@ -281,7 +310,7 @@ input[type=checkbox]{min-height:0!important;padding:0!important;width:22px!impor
 <div class="tpl" id="tpl"></div>
 <div class="note" id="presetnote"></div></section>
 
-<div class="seg" role="tablist" aria-label="O que você quer fazer"><button type="button" id="tabG" class="on" role="tab"><span>✨</span> Gerar trabalho</button><button type="button" id="tabH" role="tab"><span>🕒</span> Calcular horas</button></div>
+<div class="seg" id="seg" role="tablist" aria-label="O que você quer fazer"><button type="button" id="tabG" class="on" role="tab"><span>✨</span> Gerar trabalho</button><button type="button" id="tabH" role="tab"><span>🕒</span> Calcular horas</button><button type="button" id="tabA" role="tab" hidden><span>⚙️</span> Painel</button></div>
 
 <div id="panelG">
 <div id="paybox" class="card paycard" hidden><h2><span class="ic">💳</span>Pagamento por Pix</h2>
@@ -338,15 +367,16 @@ input[type=checkbox]{min-height:0!important;padding:0!important;width:22px!impor
 <div class="tw"><table><thead><tr><th>Data</th><th>Dia</th><th>Horário</th><th>Horas</th><th>Atividade</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 </div>
 
+<div id="panelA" hidden>
+<div class="atop"><h2>Painel do desenvolvedor</h2><button type="button" class="ghost" id="areload">Atualizar</button></div>
+<div class="atabs" id="atabs"><button type="button" data-p="ov" class="on">Visão geral</button><button type="button" data-p="al">Alunos <span class="badge" id="abAl" hidden></span></button><button type="button" data-p="pg">Pagamentos</button><button type="button" data-p="ms">Mensagens <span class="badge" id="abMs" hidden></span></button><button type="button" data-p="at">Atividade</button><button type="button" data-p="aj">Ajustes</button></div>
+<section class="card apane" id="ap-ov"></section><section class="card apane" id="ap-al" hidden></section><section class="card apane" id="ap-pg" hidden></section><section class="card apane" id="ap-ms" hidden></section><section class="card apane" id="ap-at" hidden></section><section class="card apane" id="ap-aj" hidden></section>
+</div>
+
 <details class="card" id="supcard" hidden><summary>💬 Suporte e mensagens <span id="supbadge" class="badge" hidden>nova</span></summary>
 <div id="sthread" class="thread"></div><label for="stext">Escreva para o suporte</label><textarea id="stext" rows="3" maxlength="1500"></textarea>
 <div class="row2"><button id="ssend" type="button" class="big">Enviar mensagem</button><span class="note" id="smsg"></span></div></details>
-<section class="card" id="admcard" hidden><h2><span class="ic">⚙️</span>Painel do desenvolvedor</h2>
-<div class="note" style="margin-top:0">Alunos cadastrados. Liberar trabalho dá 1 crédito sem pagamento.</div>
-<div class="row2"><button id="admreload" type="button" class="ghost">Atualizar lista</button><span class="note" id="admmsg"></span></div>
-<div id="admusers"></div>
-<div id="admthread" hidden><h3 style="color:var(--gold2);font:600 .95rem Inter,sans-serif;margin:14px 0 6px" id="admthtitle"></h3><div id="admmsgs" class="thread"></div>
-<textarea id="admtext" rows="3" placeholder="Resposta ao aluno"></textarea><div class="row2"><button id="admsend" type="button" class="big">Responder</button></div></div></section>
+
 <div class="foot">MXM TRABALHOS ACADÊMICOS · Máximus Assessoria Acadêmica · Revise o trabalho antes de entregar</div></main>
 
 <script>
@@ -737,7 +767,7 @@ function showCred(){
  const price=A.prices&&A.prices[p];const el=$('priceinfo');if(el)el.textContent=price?('Valor deste trabalho: '+brl(price)+' (Pix).'+(A.admin?'':' Você só paga ao gerar.')):''
 }
 async function refreshMe(){try{const m=await api('/me');A.credits=m.credits;A.prices=m.prices;A.admin=m.admin;$('aemailtxt').textContent=m.email;showCred();
- $('supcard').hidden=false;$('supbadge').hidden=!m.unread;$('admcard').hidden=!m.admin;if(m.admin&&!A.admLoaded){A.admLoaded=true;loadUsers()}
+ $('supcard').hidden=false;$('supbadge').hidden=!m.unread;A.notice=m.notice||'';const nb=$('notice');nb.hidden=!A.notice;nb.textContent=A.notice;if(typeof admShow==='function')admShow(m);
  $('pwov').hidden=!m.mustChange;return m}catch(e){return null}}
 async function initAuth(){
  if(!AUTH_ON)return;
@@ -774,7 +804,7 @@ $('paycancel').onclick=closePay;
 async function garantirJob(){
  if(!AUTH_ON||G.sampleMode)return true;
  if(G.job&&!G.jobDone)return true;
- try{const j=await api('/job/start',{produto:prod()});G.job=j.jobId;G.jobDone=false;refreshMe();return true}
+ try{const j=await api('/job/start',{produto:prod(),inst:$('inst').value});G.job=j.jobId;G.jobDone=false;refreshMe();return true}
  catch(e){if(e.status===402){await refreshMe();showPay();return false}setMsg(e.message);return false}
 }
 // olho para ver a senha
@@ -792,24 +822,6 @@ $('supcard').addEventListener('toggle',async()=>{if(!$('supcard').open)return;tr
 $('ssend').onclick=async()=>{const t=$('stext').value.trim();if(!t)return;$('ssend').disabled=true;try{const r=await api('/support/send',{text:t});$('stext').value='';drawMsgs($('sthread'),r.messages);$('smsg').textContent='Enviada. O suporte responde aqui.'}catch(e){$('smsg').textContent=e.message}$('ssend').disabled=false};
 // painel do desenvolvedor
 const PL={tcc:'TCC',estagio:'Estágio',portfolio:'Portfólio',extensao:'Extensão'};
-async function loadUsers(){
- $('admmsg').textContent='Carregando...';
- try{const r=await api('/admin/users');const box=$('admusers');box.innerHTML='';
-  r.users.sort((a,b)=>(b.unread-a.unread)||String(a.email).localeCompare(b.email));
-  r.users.forEach(u=>{const d=document.createElement('div');d.className='urow';d.dataset.uid=u.uid;d.dataset.email=u.email||'';
-   d.innerHTML='<div><b></b>'+(u.unread?' <span class="badge">mensagem</span>':'')+'</div><div class="cr"></div><div class="bt"><select>'+Object.keys(PL).map(k=>'<option value="'+k+'">'+PL[k]+'</option>').join('')+'</select><button data-a="grant" type="button">Liberar 1 trabalho</button><button data-a="msg" type="button" class="ghost">Mensagens</button><button data-a="reset" type="button" class="ghost">Resetar senha</button><button data-a="del" type="button" class="danger">Excluir</button></div>';
-   d.querySelector('b').textContent=u.email||u.uid;d.querySelector('.cr').textContent='Créditos: '+Object.keys(PL).map(k=>PL[k]+' '+(u.credits[k]||0)).join(' · ');box.appendChild(d)});
-  $('admmsg').textContent=r.users.length+' aluno(s).'}catch(e){$('admmsg').textContent=e.message}
-}
-$('admreload').onclick=loadUsers;
-$('admusers').onclick=async ev=>{const bt=ev.target.closest('button');if(!bt)return;const row=bt.closest('.urow'),uid=row.dataset.uid,em=row.dataset.email,act=bt.dataset.a;
- try{
-  if(act==='grant'){const p=row.querySelector('select').value;await api('/admin/grant',{uid,produto:p,n:1});$('admmsg').textContent='Liberado: '+PL[p]+' para '+em;loadUsers()}
-  if(act==='reset'){if(!confirm('Resetar a senha de '+em+' para a senha padrão? O aluno terá que criar uma nova ao entrar.'))return;await api('/admin/reset',{uid});$('admmsg').textContent='Senha de '+em+' redefinida para a padrão.'}
-  if(act==='del'){if(!confirm('Excluir a conta de '+em+' e todos os dados dela? Isso não pode ser desfeito.'))return;await api('/admin/delete',{uid});$('admmsg').textContent='Conta excluída.';$('admthread').hidden=true;loadUsers()}
-  if(act==='msg'){A.thUid=uid;$('admthtitle').textContent='Conversa com '+em;const r=await api('/admin/thread',{uid});drawMsgs($('admmsgs'),r.messages);$('admthread').hidden=false;$('admthread').scrollIntoView({behavior:'smooth'})}
- }catch(e){$('admmsg').textContent=e.message}};
-$('admsend').onclick=async()=>{const t=$('admtext').value.trim();if(!t||!A.thUid)return;try{const r=await api('/admin/reply',{uid:A.thUid,text:t});$('admtext').value='';drawMsgs($('admmsgs'),r.messages);loadUsers()}catch(e){$('admmsg').textContent=e.message}};
 $('gtipo').addEventListener('change',showCred);
 function conferencia(){
  const ok=(c,t)=>`<div class="${c?'ok':'no'}">${c?'&#10003;':'&#9888;'} ${t}</div>`;
@@ -991,12 +1003,124 @@ $('gdl').onclick=exportDocx;$('gpdf').onclick=exportPdf;
 
 initAuth();
 
+/* ---- Painel do desenvolvedor (aba própria) ---- */
+const AD={tab:'ov',users:[],cur:null,q:'',flt:'all'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fdt=t=>t?new Date(t).toLocaleString('pt-BR',{timeZone:'America/Cuiaba',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'-';
+const fday=t=>t?new Date(t).toLocaleDateString('pt-BR',{timeZone:'America/Cuiaba'}):'-';
+function evText(e){
+ if(e.t==='pay')return {i:'💰',t:'Pagamento de <b>'+brl(e.amount)+'</b> ('+esc(PL[e.prod]||e.prod)+')',w:e.email};
+ if(e.t==='job')return {i:'📝',t:'Gerou '+esc(PL[e.prod]||e.prod)+(e.inst?' · '+esc(e.inst):'')+(e.admin?' <span class="badge">admin</span>':''),w:e.email};
+ if(e.t==='signup')return {i:'🆕',t:'Nova conta criada',w:e.email};
+ return {i:'⚙️',t:esc(e.act||'ação'),w:e.email||''};
+}
+function evRow(e){const x=evText(e);return '<div class="ev"><span class="ei">'+x.i+'</span><div class="et"><div>'+x.t+'</div><small>'+esc(x.w||'')+'</small></div><small class="ed">'+fdt(e.at)+'</small></div>'}
+function admShow(m){
+ const on=!!m.admin;$('tabA').hidden=!on;$('seg').classList.toggle('three',on);
+ if(on&&!AD.init){AD.init=true;admRender()}
+ $('supcard').hidden=on;if(!on&&!$('panelA').hidden){$('tabG').click()}
+}
+function admTabs(p){AD.tab=p;document.querySelectorAll('#atabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));document.querySelectorAll('.apane').forEach(s=>s.hidden=s.id!=='ap-'+p);admRender()}
+function admBadge(){const n=AD.users.filter(u=>u.unread).length;[['abMs',n],['abAl',n]].forEach(([i,v])=>{const el=$(i);if(el){el.hidden=!v;el.textContent=v}})}
+async function admRender(){
+ try{
+  if(AD.tab==='ov')await admOverview();
+  else if(AD.tab==='al'||AD.tab==='ms'){if(!AD.cur)await admUsers();else await admUser(AD.cur)}
+  else if(AD.tab==='pg')await admPays();
+  else if(AD.tab==='at')await admAct();
+  else if(AD.tab==='aj')await admSet();
+ }catch(e){$('ap-'+AD.tab).innerHTML='<div class="note">'+esc(e.message)+'</div>'}
+}
+async function admOverview(){
+ const el=$('ap-ov');if(!AD.ov)el.innerHTML='<div class="note">Carregando...</div>';
+ const r=AD.ov=await api('/admin/overview');
+ const mx=Math.max(1,...r.days.map(d=>d.works));
+ const bars=r.days.map(d=>'<div class="bc" title="'+d.d+': '+d.works+' trabalho(s), '+d.pays+' pagamento(s)"><i style="height:'+Math.round(d.works/mx*100)+'%"></i>'+(d.pays?'<u></u>':'')+'<small>'+d.d.slice(8)+'</small></div>').join('');
+ const list=a=>a.length?a.map(x=>'<div class="rk"><span>'+esc(x[0])+'</span><b>'+x[1]+'</b></div>').join(''):'<div class="note" style="margin:0">Sem dados ainda.</div>';
+ const ok=(v,t)=>'<span class="st '+(v?'ok':'off')+'">'+(v?'●':'○')+' '+t+'</span>';
+ el.innerHTML='<div class="kpis">'
+  +'<div class="kpi"><small>Alunos</small><b>'+r.students+'</b></div>'
+  +'<div class="kpi g"><small>Faturamento do mês</small><b>'+brl(r.revenue.month)+'</b></div>'
+  +'<div class="kpi"><small>Hoje</small><b>'+brl(r.revenue.today)+'</b></div>'
+  +'<div class="kpi"><small>Total recebido</small><b>'+brl(r.revenue.total)+'</b></div>'
+  +'<div class="kpi"><small>Trabalhos gerados</small><b>'+r.works.total+'</b></div>'
+  +'<div class="kpi'+(r.unread?' w':'')+'"><small>Mensagens novas</small><b>'+r.unread+'</b></div></div>'
+  +'<h3 class="ah">Trabalhos nos últimos 14 dias</h3><div class="chart">'+bars+'</div><div class="note" style="margin-top:4px">Barras: trabalhos por dia. Ponto verde: houve pagamento no dia.</div>'
+  +'<div class="g2s"><div><h3 class="ah">Por tipo</h3>'+list(r.works.byProd)+'</div><div><h3 class="ah">Por faculdade</h3>'+list(r.works.byInst)+'</div></div>'
+  +'<h3 class="ah">Sistema</h3><div class="sts">'+ok(r.cfg.anthropic,'Claude')+ok(r.cfg.gemini,'Gemini')+ok(r.cfg.groq,'Groq')+ok(r.cfg.openrouter,'OpenRouter')+ok(r.cfg.mercadopago,'Mercado Pago')+ok(r.cfg.firebase,'Login/Firebase')+ok(r.cfg.senhaPadrao,'Senha padrão')+'</div><div class="note">Ordem das IAs: '+esc(r.cfg.order.join(' › '))+'</div>'
+  +'<h3 class="ah">Últimas atividades</h3>'+(r.recent.length?r.recent.map(evRow).join(''):'<div class="note">Nada ainda.</div>')
+  +(r.truncated?'<div class="note">Mostrando os últimos 1000 eventos.</div>':'');
+}
+async function admUsers(){
+ const el=AD.tab==='ms'?$('ap-ms'):$('ap-al');if(!AD.users.length)el.innerHTML='<div class="note">Carregando...</div>';
+ const r=await api('/admin/users');AD.users=r.users;admBadge();drawUsers();
+}
+function drawUsers(){
+ const ms=AD.tab==='ms',el=ms?$('ap-ms'):$('ap-al');
+ let L=AD.users.slice();const q=AD.q.toLowerCase();
+ if(q)L=L.filter(u=>(u.email||'').toLowerCase().includes(q));
+ if(ms)L=L.filter(u=>u.unread);
+ else{if(AD.flt==='unread')L=L.filter(u=>u.unread);if(AD.flt==='nocred')L=L.filter(u=>!Object.values(u.credits).some(v=>v>0));if(AD.flt==='cred')L=L.filter(u=>Object.values(u.credits).some(v=>v>0));if(AD.flt==='blk')L=L.filter(u=>u.blocked)}
+ L.sort((a,b)=>(b.unread-a.unread)||(b.at||0)-(a.at||0));
+ el.innerHTML=(ms?'<div class="note" style="margin-top:0">Alunos com mensagem nova. Toque para ler e responder.</div>':'<input id="aq" type="search" placeholder="Buscar aluno por e-mail" value="'+esc(AD.q)+'"><div class="pf" id="aflt">'+[['all','Todos'],['cred','Com crédito'],['nocred','Sem crédito'],['unread','Com mensagem'],['blk','Bloqueados']].map(x=>'<button type="button" data-f="'+x[0]+'" class="'+(AD.flt===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>')
+  +'<div class="note">'+L.length+' de '+AD.users.length+' aluno(s)</div>'
+  +(L.length?L.map(u=>'<button type="button" class="ur" data-uid="'+esc(u.uid)+'"><div class="un"><b>'+esc(u.email||u.uid)+'</b>'+(u.unread?'<span class="badge">mensagem</span>':'')+(u.blocked?'<span class="badge bk">bloqueado</span>':'')+'</div><small>Desde '+fday(u.at)+'</small><div class="chp">'+Object.keys(PL).map(k=>'<span class="'+(u.credits[k]?'on':'')+'">'+PL[k]+' '+(u.credits[k]||0)+'</span>').join('')+'</div></button>').join(''):'<div class="note">Nenhum aluno encontrado.</div>');
+ const q2=$('aq');if(q2)q2.oninput=()=>{AD.q=q2.value;const p=q2.selectionStart;drawUsers();const n=$('aq');n.focus();n.setSelectionRange(p,p)};
+ const f=$('aflt');if(f)f.onclick=e=>{const b=e.target.closest('button');if(!b)return;AD.flt=b.dataset.f;drawUsers()};
+ el.querySelectorAll('.ur').forEach(b=>b.onclick=()=>{AD.cur=b.dataset.uid;admUser(AD.cur)});
+}
+async function admUser(uid){
+ const el=AD.tab==='ms'?$('ap-ms'):$('ap-al');el.innerHTML='<div class="note">Carregando...</div>';
+ const r=await api('/admin/user',{uid});AD.u=r;
+ const rows=Object.keys(PL).map(k=>'<div class="cs"><span>'+PL[k]+'</span><button type="button" data-g="'+k+'" data-n="-1" class="ghost">−</button><b>'+(r.credits[k]||0)+'</b><button type="button" data-g="'+k+'" data-n="1">+</button></div>').join('');
+ el.innerHTML='<button type="button" class="link" id="ubk">← Voltar para a lista</button>'
+  +'<div class="uh"><h3>'+esc(r.email||uid)+'</h3><small>Conta criada em '+fday(r.at)+(r.blocked?' · <span class="badge bk">bloqueado</span>':'')+'</small></div>'
+  +'<h3 class="ah">Créditos (trabalhos liberados)</h3><div class="cgrid">'+rows+'</div><div class="note" id="umsg" role="status"></div>'
+  +'<div class="uact"><button type="button" class="ghost" id="ures">Resetar senha</button><button type="button" class="ghost" id="ublk">'+(r.blocked?'Desbloquear':'Bloquear')+' conta</button><button type="button" class="danger" id="udel">Excluir</button></div>'
+  +'<h3 class="ah">Conversa</h3><div class="thread" id="uthr"></div><textarea id="utxt" rows="2" placeholder="Responder ao aluno"></textarea><button type="button" class="big" id="usend">Enviar resposta</button>'
+  +'<h3 class="ah">Histórico</h3>'+(r.events.length?r.events.map(evRow).join(''):'<div class="note">Sem atividade registrada.</div>');
+ drawMsgs($('uthr'),r.messages);
+ await api('/admin/thread',{uid});
+ $('ubk').onclick=()=>{AD.cur=null;admUsers()};
+ const say=t=>$('umsg').textContent=t;
+ el.querySelectorAll('[data-g]').forEach(b=>b.onclick=async()=>{try{await api('/admin/grant',{uid,produto:b.dataset.g,n:+b.dataset.n});await admUser(uid);$('umsg').textContent='Crédito atualizado.'}catch(e){say(e.message)}});
+ $('ures').onclick=async()=>{if(!confirm('Resetar a senha de '+r.email+' para a senha padrão? O aluno criará uma nova ao entrar.'))return;try{await api('/admin/reset',{uid});say('Senha redefinida para a padrão. Avise o aluno.')}catch(e){say(e.message)}};
+ $('ublk').onclick=async()=>{const b=!r.blocked;if(!confirm((b?'Bloquear':'Desbloquear')+' a conta de '+r.email+'?'))return;try{await api('/admin/block',{uid,block:b});admUser(uid)}catch(e){say(e.message)}};
+ $('udel').onclick=async()=>{if(!confirm('Excluir a conta de '+r.email+' e todos os dados? Isso não pode ser desfeito.'))return;try{await api('/admin/delete',{uid});AD.cur=null;admUsers()}catch(e){say(e.message)}};
+ $('usend').onclick=async()=>{const t=$('utxt').value.trim();if(!t)return;try{const x=await api('/admin/reply',{uid,text:t});$('utxt').value='';drawMsgs($('uthr'),x.messages)}catch(e){say(e.message)}};
+}
+async function admPays(){
+ const el=$('ap-pg');el.innerHTML='<div class="note">Carregando...</div>';
+ const r=await api('/admin/events',{type:'pay',limit:200});const tot=r.events.reduce((s,e)=>s+e.amount,0);
+ el.innerHTML='<div class="kpis"><div class="kpi g"><small>Recebido (histórico carregado)</small><b>'+brl(tot)+'</b></div><div class="kpi"><small>Pagamentos</small><b>'+r.events.length+'</b></div></div>'
+  +(r.events.length?r.events.map(e=>'<div class="ev"><span class="ei">💰</span><div class="et"><div><b>'+brl(e.amount)+'</b> · '+esc(PL[e.prod]||e.prod)+'</div><small>'+esc(e.email||'')+'</small></div><small class="ed">'+fdt(e.at)+'</small></div>').join(''):'<div class="note">Nenhum pagamento registrado ainda. Os próximos aparecem aqui sozinhos, assim que o Pix for confirmado.</div>');
+}
+async function admAct(){
+ const el=$('ap-at');el.innerHTML='<div class="note">Carregando...</div>';
+ const r=await api('/admin/events',{limit:200,type:AD.atype||''});
+ el.innerHTML='<div class="pf" id="atp">'+[['','Tudo'],['job','Trabalhos'],['signup','Contas'],['adm','Suas ações']].map(x=>'<button type="button" data-t="'+x[0]+'" class="'+((AD.atype||'')===x[0]?'on':'')+'">'+x[1]+'</button>').join('')+'</div>'+(r.events.length?r.events.map(evRow).join(''):'<div class="note">Nada registrado ainda.</div>');
+ $('atp').onclick=e=>{const b=e.target.closest('button');if(!b)return;AD.atype=b.dataset.t;admAct()};
+}
+async function admSet(){
+ const el=$('ap-aj');if(!AD.ov)AD.ov=await api('/admin/overview');const r=AD.ov;
+ el.innerHTML='<h3 class="ah" style="margin-top:0">Preços por trabalho</h3><div class="g2">'+Object.keys(PL).map(k=>'<div><label for="pr_'+k+'">'+PL[k]+' (R$)</label><input id="pr_'+k+'" type="number" min="1" step="0.5" value="'+r.prices[k]+'"></div>').join('')+'</div>'
+  +'<button type="button" class="big" id="prsave">Salvar preços</button><div class="note" id="prmsg" role="status">Vale para os próximos Pix. Para testar o Pix, coloque R$ 1 e depois volte ao preço normal.</div>'
+  +'<h3 class="ah">Aviso para todos os alunos</h3><textarea id="ntxt" rows="2" maxlength="300" placeholder="Ex.: Manutenção hoje às 22h. O app pode ficar lento.">'+esc(r.notice)+'</textarea><div class="row2"><button type="button" class="big" id="nsave">Publicar aviso</button><button type="button" class="ghost" id="nclr">Remover</button></div><div class="note" id="nmsg" role="status"></div>'
+  +'<h3 class="ah">Teste das IAs</h3><button type="button" class="ghost" id="aitest">Testar agora</button><div id="aires" class="note"></div>';
+ $('prsave').onclick=async()=>{try{const p={};Object.keys(PL).forEach(k=>p[k]=$('pr_'+k).value);const x=await api('/admin/prices',{prices:p});AD.ov=null;A.prices=x.prices;$('prmsg').textContent='Preços salvos.'}catch(e){$('prmsg').textContent=e.message}};
+ $('nsave').onclick=async()=>{try{await api('/admin/notice',{text:$('ntxt').value});$('nmsg').textContent='Aviso publicado. Os alunos veem ao abrir o app.';AD.ov=null}catch(e){$('nmsg').textContent=e.message}};
+ $('nclr').onclick=async()=>{try{await api('/admin/notice',{text:''});$('ntxt').value='';$('nmsg').textContent='Aviso removido.';AD.ov=null}catch(e){$('nmsg').textContent=e.message}};
+ $('aitest').onclick=async()=>{$('aires').textContent='Testando...';try{const x=await api('/admin/aitest',{uid:'x'});$('aires').innerHTML=x.results.map(i=>(i.ok?'✅ ':'❌ ')+esc(i.name)+' ('+i.ms+' ms)'+(i.erro?' · '+esc(i.erro):'')).join('<br>')}catch(e){$('aires').textContent=e.message}};
+}
+document.querySelectorAll('#atabs button').forEach(b=>b.onclick=()=>{AD.cur=null;admTabs(b.dataset.p)});
+$('areload').onclick=()=>{AD.ov=null;AD.cur=null;admRender()};
+
 cuse('sample').then(s=>{if(!s&&API_URL&&!AUTH_ON)$('codebox').hidden=false});
 
 /* ---- interface v2: abas, modo de login ---- */
 (function(){
- const show=(g)=>{$('panelG').hidden=!g;$('panelH').hidden=g;$('tabG').classList.toggle('on',g);$('tabH').classList.toggle('on',!g);$('tabG').setAttribute('aria-selected',g);$('tabH').setAttribute('aria-selected',!g)};
- $('tabG').onclick=()=>show(true);$('tabH').onclick=()=>show(false);
+ const show=(w)=>{const m={G:'panelG',H:'panelH',A:'panelA'};Object.keys(m).forEach(k=>{$(m[k]).hidden=k!==w;$('tab'+k).classList.toggle('on',k===w);$('tab'+k).setAttribute('aria-selected',k===w)});$('faculdade').hidden=w==='A';document.querySelector('.hero2').hidden=w==='A';if(w==='A')admRender()};
+ $('tabG').onclick=()=>show('G');$('tabH').onclick=()=>show('H');$('tabA').onclick=()=>{show('A');window.scrollTo({top:0,behavior:'smooth'})};
  const mode=(up)=>{
   $('tabin').classList.toggle('on',!up);$('tabup').classList.toggle('on',up);
   $('termsrow').hidden=!up;$('areg').hidden=!up;$('alogin').hidden=up;$('areset').hidden=up;
@@ -1027,10 +1151,6 @@ cuse('sample').then(s=>{if(!s&&API_URL&&!AUTH_ON)$('codebox').hidden=false});
  document.querySelectorAll('#pf button').forEach(b=>b.onclick=()=>{P.f=b.dataset.f;document.querySelectorAll('#pf button').forEach(x=>x.classList.toggle('on',x===b));render()});
  $('tipo').addEventListener('change',tplInfo);$('gtipo').addEventListener('change',tplInfo);
  render();renderPicked();
- /* painel do desenvolvedor */
- const ab=$('admbtn');const syncAdm=()=>{ab.hidden=$('admcard').hidden};
- new MutationObserver(syncAdm).observe($('admcard'),{attributes:true,attributeFilter:['hidden']});syncAdm();
- ab.onclick=()=>{$('admcard').scrollIntoView({behavior:'smooth',block:'start'})};
  /* passo a passo do gerador */
  const blks=[...document.querySelectorAll('#gencard .blk')];
  const steps=[[blks[0]],[blks[1]],[blks[2],$('buybox')]];let cur=0;
