@@ -34,21 +34,28 @@ async function openaiCompat(url, key, model, prompt, extraHeaders = {}) {
 
 const PROVIDERS = {
   async gemini(env, prompt) {
-    const model = env.GEMINI_MODEL || 'gemini-flash-latest';
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.7 },
-      }),
-    });
-    if (!r.ok) throw new Error('http ' + r.status);
-    const j = await r.json();
-    const t = j.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('');
-    if (!t) throw new Error('vazio');
-    return t;
+    // Cada modelo tem limite próprio no plano grátis: se um estourar, tenta o próximo.
+    const models = (env.GEMINI_MODEL || 'gemini-flash-latest,gemini-2.5-flash,gemini-2.5-flash-lite,gemini-flash-lite-latest').split(',').map(s => s.trim()).filter(Boolean);
+    let last = 'sem modelo';
+    for (const model of models) {
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM }] },
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.7 },
+          }),
+        });
+        if (!r.ok) { last = model + ' http ' + r.status; continue; }
+        const j = await r.json();
+        const t = j.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('');
+        if (t) return t;
+        last = model + ' vazio';
+      } catch (e) { last = model + ' ' + e.message; }
+    }
+    throw new Error(last);
   },
   groq: (env, p) => openaiCompat('https://api.groq.com/openai/v1/chat/completions', env.GROQ_API_KEY, env.GROQ_MODEL || 'openai/gpt-oss-120b', p),
   async openrouter(env, p) {
@@ -260,7 +267,7 @@ async function generate(env, prompt, h) {
   if (!order.length) return json({ error: 'Nenhuma IA configurada no servidor.' }, 500, h);
   const falhas = [];
   for (const name of order) {
-    try { return json({ text: await withTimeout(PROVIDERS[name](env, prompt), 45000), provider: name }, 200, h); }
+    try { return json({ text: await withTimeout(PROVIDERS[name](env, prompt), 90000), provider: name }, 200, h); }
     catch (e) { falhas.push(name + ': ' + e.message); }
   }
   return json({ error: 'Todas as IAs gratuitas estão ocupadas agora. Tente em alguns minutos.', detalhe: falhas }, 503, h);
