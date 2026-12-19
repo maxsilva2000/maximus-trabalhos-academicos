@@ -156,9 +156,10 @@ async function settle(env, payId) {
   const [uid, prod] = String(p.external_reference || '').split('|');
   if (p.status !== 'approved' || !uid || !LABEL[prod] || Number(p.transaction_amount) < (await pricesOf(env))[prod]) return false;
   await env.DB.put('paid:' + payId, '1');
-  await addCred(env, uid, prod, 1);
+  const pack = parseInt(env.PACK_CREDITS || '5', 10);
+  await addCred(env, uid, prod, pack);
   const ur = JSON.parse((await env.DB.get('user:' + uid)) || '{}');
-  await evAdd(env, 'pay', { uid, email: ur.email || '', prod, amount: Number(p.transaction_amount), payId: String(payId) });
+  await evAdd(env, 'pay', { uid, email: ur.email || '', prod, amount: Number(p.transaction_amount), credits: pack, payId: String(payId) });
   return true;
 }
 async function reconcile(env, uid) {
@@ -210,7 +211,7 @@ async function account(request, env, path, h) {
   if (path === '/me') {
     if (env.MP_ACCESS_TOKEN) await reconcile(env, u.uid);
     const rec = await touchUser(env, u);
-    return json({ email: u.email, credits: await credits(env, u.uid), prices: pr, labels: LABEL, notice: (await env.DB.get('cfg:notice')) || '', admin, mustChange: !!(await env.DB.get('must:' + u.uid)), unread: !!(await env.DB.get('unreadu:' + u.uid)) }, 200, h);
+    return json({ email: u.email, credits: await credits(env, u.uid), prices: pr, pack: parseInt(env.PACK_CREDITS || '5', 10), labels: LABEL, notice: (await env.DB.get('cfg:notice')) || '', admin, mustChange: !!(await env.DB.get('must:' + u.uid)), unread: !!(await env.DB.get('unreadu:' + u.uid)) }, 200, h);
   }
   if (path === '/me/pwchanged') { await env.DB.delete('must:' + u.uid); return json({ ok: true }, 200, h); }
 
@@ -243,6 +244,37 @@ async function account(request, env, path, h) {
     if (!job || job.uid !== u.uid || job.left < 1) return json({ error: 'Trabalho não autorizado ou expirado. Gere de novo.' }, 403, h);
     job.left--; await env.DB.put('job:' + body.jobId, JSON.stringify(job), { expirationTtl: 21600 });
     return generate(env, String(body.prompt || ''), h);
+  }
+
+
+  // ----- trabalhos salvos do aluno -----
+  if (path.startsWith('/works/')) {
+    const wk = id => 'work:' + u.uid + ':' + id;
+    if (path === '/works/list') {
+      const ks = (await env.DB.list({ prefix: 'work:' + u.uid + ':', limit: 200 })).keys;
+      return json({ works: ks.map(k => ({ id: k.name.split(':')[2], ...(k.metadata || {}) })).sort((a, b) => (b.upd || 0) - (a.upd || 0)) }, 200, h);
+    }
+    if (path === '/works/get') {
+      const v = await env.DB.get(wk(String(body.id || '')));
+      return v ? json({ work: JSON.parse(v) }, 200, h) : json({ error: 'Trabalho não encontrado.' }, 404, h);
+    }
+    if (path === '/works/delete') { await env.DB.delete(wk(String(body.id || ''))); return json({ ok: true }, 200, h); }
+    if (path === '/works/save') {
+      const secs = Array.isArray(body.secs) ? body.secs.slice(0, 30).map(s => ({ title: String(s.title || '').slice(0, 200), num: String(s.num || '').slice(0, 10), text: String(s.text || '').slice(0, 30000) })) : [];
+      if (!secs.length) return json({ error: 'Nada para salvar.' }, 400, h);
+      const id = /^[a-z0-9]{6,20}$/.test(String(body.id || '')) ? body.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const old = JSON.parse((await env.DB.get(wk(id))) || 'null');
+      const rec = { id, title: String(body.title || 'Trabalho').slice(0, 160), tipo: String(body.tipo || '').slice(0, 60), inst: String(body.inst || '').slice(0, 60), form: body.form && typeof body.form === 'object' ? Object.fromEntries(Object.entries(body.form).slice(0, 30).map(([k, v]) => [String(k).slice(0, 20), String(v).slice(0, 4000)])) : {}, ctx: body.ctx && typeof body.ctx === 'object' && JSON.stringify(body.ctx).length < 12000 ? body.ctx : {}, secs, at: old ? old.at : Date.now(), upd: Date.now() };
+      await env.DB.put(wk(id), JSON.stringify(rec), { metadata: { title: rec.title, tipo: rec.tipo, inst: rec.inst, at: rec.at, upd: rec.upd, words: secs.reduce((n, s) => n + s.text.split(/\s+/).length, 0) } });
+      return json({ id }, 200, h);
+    }
+  }
+  if (path === '/job/resume') {
+    const v = await env.DB.get('work:' + u.uid + ':' + String(body.workId || ''));
+    if (!v) return json({ error: 'Trabalho não encontrado.' }, 404, h);
+    const jobId = crypto.randomUUID();
+    await env.DB.put('job:' + jobId, JSON.stringify({ uid: u.uid, left: 15 }), { expirationTtl: 21600 });
+    return json({ jobId }, 200, h);
   }
 
   // suporte (aluno)
@@ -300,7 +332,7 @@ async function account(request, env, path, h) {
     if (!uid) return json({ error: 'Aluno não informado.' }, 400, h);
     if (path === '/admin/user') {
       const rec = JSON.parse((await env.DB.get('user:' + uid)) || '{}');
-      return json({ uid, email: rec.email, at: rec.at, blocked: !!rec.blocked, credits: await credits(env, uid), messages: await msgs(env, uid), events: (await evList(env, 1000)).filter(e => e.uid === uid).slice(0, 40) }, 200, h);
+      return json({ uid, email: rec.email, at: rec.at, blocked: !!rec.blocked, credits: await credits(env, uid), messages: await msgs(env, uid), works: (await env.DB.list({ prefix: 'work:' + uid + ':', limit: 100 })).keys.map(k => ({ id: k.name.split(':')[2], ...(k.metadata || {}) })), events: (await evList(env, 1000)).filter(e => e.uid === uid).slice(0, 40) }, 200, h);
     }
     if (path === '/admin/block') {
       if (uid === u.uid) return json({ error: 'Você não pode bloquear a própria conta.' }, 400, h);
@@ -328,6 +360,7 @@ async function account(request, env, path, h) {
       await fbAdmin(env, 'delete', { localId: uid });
       for (const p of Object.keys(LABEL)) await env.DB.delete(credKey(uid, p));
       for (const k of ['user:', 'msg:', 'pend:', 'must:', 'unreadu:']) await env.DB.delete(k + uid);
+      for (const k of (await env.DB.list({ prefix: 'work:' + uid + ':', limit: 200 })).keys) await env.DB.delete(k.name);
       return json({ ok: true }, 200, h);
     }
     if (path === '/admin/thread') {

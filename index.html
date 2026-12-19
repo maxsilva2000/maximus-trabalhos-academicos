@@ -266,6 +266,9 @@ button.ur{display:block;width:100%;text-align:left;background:rgba(255,255,255,.
 .uact button.danger,#panelA button.danger{background:transparent!important;color:#ff8a80!important;border:1px solid rgba(255,138,128,.55)!important;box-shadow:none!important}
 #panelA .ghost{background:rgba(255,255,255,.07)!important;color:#fff!important}
 #aq{margin-bottom:0}
+.wk{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid var(--line);margin-top:10px}.wi{flex:1;min-width:0}.wi b{display:block;font-size:.95rem;word-break:break-word}.wi small{color:var(--mut)}
+.wb{display:flex;gap:6px}.wb button{width:auto;min-height:42px;padding:8px 14px;font-size:.85rem!important}.wb .ghost{background:rgba(255,255,255,.07)!important;color:#fff!important}.wb button.danger{color:#ff8a80!important;border:1px solid rgba(255,138,128,.5)!important;background:transparent!important}
+#mywork>summary{font:700 1.05rem Inter,sans-serif;cursor:pointer}
 </style>
 <div class="mesh" aria-hidden="true"></div>
 <nav class="bar"><a class="brand" href="#top" aria-label="MXM TRABALHOS ACADÊMICOS"><span class="mk">MXM</span><span class="bn">MXM TRABALHOS<small>ACADÊMICOS</small></span></a>
@@ -319,6 +322,8 @@ button.ur{display:block;width:100%;text-align:left;background:rgba(255,255,255,.
 <div class="row2"><button id="paycopy" type="button" class="big">Copiar código Pix</button><button id="paycancel" type="button" class="ghost">Fechar</button></div>
 <div class="note" id="paymsg" role="status"></div></div>
 
+<details class="card" id="mywork"><summary>📁 Meus trabalhos <span class="badge" id="wcount"></span></summary><div id="wlist"></div></details>
+
 <section class="card" id="gencard"><h2><span class="ic">✍️</span>Gerar o trabalho</h2>
 <div class="wz" id="wz"><div class="wzbar"><i id="wzfill"></i></div><div class="wzsteps"><span data-s="0">Trabalho</span><span data-s="1">Seus dados</span><span data-s="2">Gerar</span></div></div>
 <div class="blk"><div class="bt"><b>1</b> O trabalho</div>
@@ -342,6 +347,7 @@ button.ur{display:block;width:100%;text-align:left;background:rgba(255,255,255,.
 <section class="card" id="outcard" hidden><h2><span class="ic">✅</span>Trabalho gerado</h2><div class="note" id="gcount"></div>
 <div id="conf" class="conf" hidden></div>
 <div id="doc"></div>
+<div class="note" id="savedmsg" role="status"></div>
 <div class="row2 dl"><button id="gdl" type="button" class="big">Baixar Word (.docx)</button><button id="gpdf" type="button" class="big alt">Baixar PDF</button><button id="gcopy" type="button" class="ghost">Copiar texto</button></div><div class="note" id="gdmsg"></div></section>
 </div>
 
@@ -763,10 +769,10 @@ const prod=()=>PROD[$('gtipo').value];
 const brl=n=>'R$ '+Number(n).toFixed(2).replace('.',',');
 function showCred(){
  if(!A.user)return;const p=prod();
- $('acred').textContent=A.admin?'Administrador':((A.credits[p]||0)+' disponível(is) neste tipo');
- const price=A.prices&&A.prices[p];const el=$('priceinfo');if(el)el.textContent=price?('Valor deste trabalho: '+brl(price)+' (Pix).'+(A.admin?'':' Você só paga ao gerar.')):''
+ $('acred').textContent=A.admin?'Administrador':((A.credits[p]||0)+' crédito(s) de '+(PL[p]||'trabalho'));
+ const price=A.prices&&A.prices[p];const el=$('priceinfo');if(el)el.textContent=price?(A.admin?'Administrador: gera sem custo.':((A.credits[p]||0)>0?('Você tem '+A.credits[p]+' crédito(s) de '+PL[p]+'. Cada trabalho usa 1 crédito.'):('Pacote com '+(A.pack||5)+' trabalhos de '+PL[p]+': '+brl(price)+' no Pix. Você só paga ao gerar.'))):''
 }
-async function refreshMe(){try{const m=await api('/me');A.credits=m.credits;A.prices=m.prices;A.admin=m.admin;$('aemailtxt').textContent=m.email;showCred();
+async function refreshMe(){try{const m=await api('/me');A.credits=m.credits;A.prices=m.prices;A.pack=m.pack||5;if(!A.wl){A.wl=true;setTimeout(()=>{if(typeof loadWorks==='function')loadWorks()},50)}A.admin=m.admin;$('aemailtxt').textContent=m.email;showCred();
  $('supcard').hidden=false;$('supbadge').hidden=!m.unread;A.notice=m.notice||'';const nb=$('notice');nb.hidden=!A.notice;nb.textContent=A.notice;if(typeof admShow==='function')admShow(m);
  $('pwov').hidden=!m.mustChange;return m}catch(e){return null}}
 async function initAuth(){
@@ -788,7 +794,7 @@ let payTimer=null;
 function closePay(){clearInterval(payTimer);$('paybox').hidden=true}
 async function showPay(){
  const box=$('paybox'),p=prod();box.hidden=false;$('paymsg').textContent='Gerando o Pix...';$('payqr').hidden=true;$('payk').value='';
- $('paytxt').textContent='Este trabalho custa '+brl(A.prices[p])+', pago por Pix. Você pode editar e refazer qualquer seção do mesmo trabalho sem pagar de novo. A geração começa sozinha assim que o pagamento for confirmado.';
+ $('paytxt').textContent='Pacote com '+(A.pack||5)+' trabalhos de '+PL[p]+' por '+brl(A.prices[p])+', pago por Pix. Cada crédito vale 1 trabalho do mesmo tipo e você pode editar e refazer as seções sem gastar outro. A geração começa sozinha quando o pagamento for confirmado.';
  box.scrollIntoView({behavior:'smooth',block:'center'});
  try{
   const r=await api('/pay/create',{produto:p});
@@ -861,7 +867,7 @@ async function gerar(){
   notas:$('gnotas').value.trim(),carga:tipo==='Estágio supervisionado'?($('total').value+' h, de '+(lastText.match(/Período: (.*)/)||[0,'período a definir'])[1]):'a definir',tam:({'TCC':'entre 450 e 800 palavras','Estágio supervisionado':'entre 300 e 550 palavras','Projeto de extensão':'entre 250 e 450 palavras'}[tipo]||'entre 250 e 450 palavras')};
  G.sampleMode=!!(await cuse('sample'));
  if(!(await garantirJob()))return;
- G.ctx=ctx;G.list=list;G.secs=[];$('doc').innerHTML='';$('conf').hidden=true;$('outcard').hidden=false;$('gen').disabled=true;$('stop').hidden=false;
+ G.ctx=ctx;G.list=list;G.secs=[];G.workId=null;$('doc').innerHTML='';$('conf').hidden=true;$('outcard').hidden=false;$('gen').disabled=true;$('stop').hidden=false;
  G.ctl=new AbortController();let prev='';
  try{
   for(let i=0;i<list.length;i++){
@@ -876,6 +882,7 @@ async function gerar(){
   }
   G.jobDone=true;G.secs.forEach(x=>x.rb.hidden=false);conferencia();
   setMsg('Pronto. Leia, edite os trechos e confira as referências.');
+  if(typeof saveWork==='function')await saveWork(true);
  }catch(e){setMsg(e&&e.code==='sem_servidor'?'Fora do Claude, o gerador precisa do servidor do Máximus (ver README).':e&&e.code==='not_granted'?'Permissão negada.':(e&&e.name==='AbortError')?'Parado.':'Não foi possível gerar agora: '+((e&&e.message)||'tente de novo')+'.')}
  $('gen').disabled=false;$('stop').hidden=true;contaPend();
 }
@@ -886,10 +893,11 @@ async function refazer(i){
   G.ctl=new AbortController();
   const prev=G.secs.slice(0,i).filter(x=>!/^referências/i.test(x.title)).map(x=>x.el.textContent).join('\n').slice(-1800);
   if(/^referências/i.test(s.title))G.ctx.cites=citesOf(G.secs.map(x=>x.el.textContent).join('\n'));
+  if(AUTH_ON&&!G.job&&G.workId){const j=await api('/job/resume',{workId:G.workId});G.job=j.jobId;G.jobDone=true}
   const txt=await callModel(gprompt(i,G.list,G.ctx,prev),t=>{s.el.textContent=t});
   s.el.textContent=clean(txt);
  }catch(e){s.el.textContent=old;setMsg('Não foi possível refazer agora: '+((e&&e.message)||'tente de novo.'))}
- s.rb.disabled=false;s.rb.textContent='Refazer esta seção';G.busy=false;contaPend();conferencia();
+ s.rb.disabled=false;s.rb.textContent='Refazer esta seção';G.busy=false;contaPend();conferencia();if(typeof saveWork==='function')saveWork();
 }
 function pend(){return G.secs.map(s=>s.el.textContent).join(' ').match(/\[(COMPLETAR|CONFERIR)[^\]]*\]/g)||[]}
 function pendBloq(){return pend().filter(x=>/COMPLETAR/.test(x))}
@@ -1078,6 +1086,7 @@ async function admUser(uid){
   +'<h3 class="ah">Créditos (trabalhos liberados)</h3><div class="cgrid">'+rows+'</div><div class="note" id="umsg" role="status"></div>'
   +'<div class="uact"><button type="button" class="ghost" id="ures">Resetar senha</button><button type="button" class="ghost" id="ublk">'+(r.blocked?'Desbloquear':'Bloquear')+' conta</button><button type="button" class="danger" id="udel">Excluir</button></div>'
   +'<h3 class="ah">Conversa</h3><div class="thread" id="uthr"></div><textarea id="utxt" rows="2" placeholder="Responder ao aluno"></textarea><button type="button" class="big" id="usend">Enviar resposta</button>'
+  +'<h3 class="ah">Trabalhos salvos ('+(r.works||[]).length+')</h3>'+((r.works||[]).length?r.works.map(w=>'<div class="ev"><span class="ei">📄</span><div class="et"><div>'+esc(w.title)+'</div><small>'+esc(w.tipo)+' · '+(w.words||0)+' palavras</small></div><small class="ed">'+fdt(w.upd||w.at)+'</small></div>').join(''):'<div class="note">Nenhum.</div>')
   +'<h3 class="ah">Histórico</h3>'+(r.events.length?r.events.map(evRow).join(''):'<div class="note">Sem atividade registrada.</div>');
  drawMsgs($('uthr'),r.messages);
  await api('/admin/thread',{uid});
@@ -1115,6 +1124,49 @@ async function admSet(){
 document.querySelectorAll('#atabs button').forEach(b=>b.onclick=()=>{AD.cur=null;admTabs(b.dataset.p)});
 $('areload').onclick=()=>{AD.ov=null;AD.cur=null;admRender()};
 
+/* ---- trabalhos salvos ---- */
+const WF=['inst','tipo','gtipo','gmod','gnivel','gtema','gnome','gcurso','gmat','gpolo','gorient','gdisc','glocal','gescola','gnotas','instcustom'];
+let saveT=null;
+async function saveWork(now){
+ if(!AUTH_ON||!A.user||!G.secs||!G.secs.length||G.sampleMode)return;
+ clearTimeout(saveT);
+ const run=async()=>{
+  try{
+   const form={};WF.forEach(k=>{const e=$(k);if(e)form[k]=e.value});
+   const d=dados();
+   const r=await api('/works/save',{id:G.workId,title:(d.tema||d.tipo)+' · '+d.inst,tipo:d.tipo,inst:d.inst,form,ctx:G.ctx,secs:G.secs.map(s=>({title:s.title,num:s.num,text:s.el.textContent}))});
+   G.workId=r.id;$('savedmsg').textContent='Salvo na sua conta às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.';loadWorks()
+  }catch(e){$('savedmsg').textContent='Não consegui salvar agora: '+e.message}};
+ if(now)return run();saveT=setTimeout(run,6000);
+}
+$('doc').addEventListener('input',()=>saveWork(false));
+async function loadWorks(){
+ if(!AUTH_ON||!A.user)return;
+ try{const r=await api('/works/list');W.list=r.works;drawWorks()}catch(e){}
+}
+const W={list:[]};
+function drawWorks(){
+ const el=$('wlist'),L=W.list;$('wcount').textContent=L.length?L.length:'';
+ el.innerHTML=L.length?L.map(w=>'<div class="wk" data-id="'+esc(w.id)+'"><div class="wi"><b>'+esc(w.title)+'</b><small>'+esc(w.tipo)+' · '+(w.words||0)+' palavras · '+fday(w.upd||w.at)+'</small></div><div class="wb"><button type="button" data-a="open">Abrir</button><button type="button" class="ghost danger" data-a="del" aria-label="Excluir">Excluir</button></div></div>').join(''):'<div class="note" style="margin-top:0">Os trabalhos que você gerar ficam guardados aqui, prontos para abrir, editar e baixar de novo.</div>';
+}
+$('wlist').onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;const id=b.closest('.wk').dataset.id;
+ if(b.dataset.a==='del'){if(!confirm('Excluir este trabalho salvo? Isso não pode ser desfeito.'))return;try{await api('/works/delete',{id});W.list=W.list.filter(x=>x.id!==id);drawWorks()}catch(e){alert(e.message)}}
+ if(b.dataset.a==='open')openWork(id)};
+async function openWork(id){
+ try{
+  const r=await api('/works/get',{id});const w=r.work;
+  WF.forEach(k=>{if(k==='tipo')return;const e=$(k);if(e&&w.form[k]!=null){e.value=w.form[k];if(k==='inst'||k==='gtipo')e.dispatchEvent(new Event('change'))}});
+  if(w.form.tipo!=null){$('tipo').value=w.form.tipo;$('tipo').dispatchEvent(new Event('change'))}
+  if(typeof renderPickedFromInst==='function')renderPickedFromInst();
+  G.ctx=w.ctx||{};G.list=secsFor($('gtipo').value);G.workId=w.id;G.job=null;G.jobDone=true;G.secs=[];$('doc').innerHTML='';
+  w.secs.forEach((x,i)=>{const s=document.createElement('div');s.className='sec';const h=document.createElement('h3');h.textContent=(x.num?x.num+' ':'')+x.title;
+   const b=document.createElement('div');b.className='body';b.contentEditable='true';b.textContent=x.text;
+   const rb=document.createElement('button');rb.type='button';rb.className='ghost redo';rb.textContent='Refazer esta seção';rb.onclick=()=>refazer(i);s.append(h,b,rb);$('doc').appendChild(s);G.secs.push({title:x.title,num:x.num,el:b,rb})});
+  $('outcard').hidden=false;conferencia();contaPend();$('savedmsg').textContent='Trabalho aberto. As alterações são salvas sozinhas.';
+  $('outcard').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){alert(e.message)}
+}
+
 cuse('sample').then(s=>{if(!s&&API_URL&&!AUTH_ON)$('codebox').hidden=false});
 
 /* ---- interface v2: abas, modo de login ---- */
@@ -1141,6 +1193,7 @@ cuse('sample').then(s=>{if(!s&&API_URL&&!AUTH_ON)$('codebox').hidden=false});
  function renderPicked(){const i=INST_BY[$('inst').value];const el=$('picked');
   el.innerHTML=`<div class="pk"><b>${i.k}<span class="bd ${i.t==='Pública'?'pu':'pr'}">${i.k==='Outra instituição'?'Outra':i.t}${i.u?' · '+i.u:''}</span></b><span>${i.k==='Outra instituição'?'Digite o nome abaixo':i.n}</span></div><button type="button" class="ghost" id="pkchg">Trocar</button>`;
   el.hidden=false;$('pickbox').hidden=true;$('customrow').hidden=i.k!=='Outra instituição';$('pkchg').onclick=()=>{$('pickbox').hidden=false;el.hidden=true;$('instq').focus()};tplInfo()}
+ window.renderPickedFromInst=()=>renderPicked();
  function choose(k){$('inst').value=k;$('inst').dispatchEvent(new Event('change'));renderPicked()}
  function render(){const q=norm($('instq').value.trim());let r=INSTS.filter(i=>i.k!=='Outra instituição'&&(!P.f||i.t===P.f)&&(!q||norm(i.k+' '+i.n+' '+i.u).includes(q)));
   if(q)r.sort((a,b)=>(norm(b.k).startsWith(q)-norm(a.k).startsWith(q)));
