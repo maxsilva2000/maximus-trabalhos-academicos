@@ -33,6 +33,23 @@ async function openaiCompat(url, key, model, prompt, extraHeaders = {}) {
 }
 
 const PROVIDERS = {
+  async anthropic(env, prompt) {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',
+        max_tokens: 3000,
+        system: SYSTEM,
+        messages: [{ role: 'user', content: prompt }],
+      }),
+    });
+    if (!r.ok) throw new Error('anthropic http ' + r.status);
+    const j = await r.json();
+    const t = (j.content || []).map(p => p.text || '').join('');
+    if (!t) throw new Error('anthropic vazio');
+    return t;
+  },
   async gemini(env, prompt) {
     // Cada modelo tem limite próprio no plano grátis: se um estourar, tenta o próximo.
     const models = (env.GEMINI_MODEL || 'gemini-flash-latest,gemini-2.5-flash,gemini-2.5-flash-lite,gemini-flash-lite-latest').split(',').map(s => s.trim()).filter(Boolean);
@@ -74,7 +91,7 @@ const PROVIDERS = {
   mistral: (env, p) => openaiCompat('https://api.mistral.ai/v1/chat/completions', env.MISTRAL_API_KEY, env.MISTRAL_MODEL || 'mistral-small-latest', p),
   cerebras: (env, p) => openaiCompat('https://api.cerebras.ai/v1/chat/completions', env.CEREBRAS_API_KEY, env.CEREBRAS_MODEL || 'gpt-oss-120b', p),
 };
-const KEYS = { gemini: 'GEMINI_API_KEY', groq: 'GROQ_API_KEY', openrouter: 'OPENROUTER_API_KEY', mistral: 'MISTRAL_API_KEY', cerebras: 'CEREBRAS_API_KEY' };
+const KEYS = { anthropic: 'ANTHROPIC_API_KEY', gemini: 'GEMINI_API_KEY', groq: 'GROQ_API_KEY', openrouter: 'OPENROUTER_API_KEY', mistral: 'MISTRAL_API_KEY', cerebras: 'CEREBRAS_API_KEY' };
 
 async function withTimeout(p, ms) {
   let t; const to = new Promise((_, rej) => { t = setTimeout(() => rej(new Error('timeout')), ms); });
