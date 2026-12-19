@@ -223,7 +223,7 @@ input[type=checkbox]{min-height:0!important;padding:0!important;width:22px!impor
 <h2 id="authtitle">Bem-vindo de volta</h2><p class="note" id="authsub" style="margin-top:0">Entre para gerar seus trabalhos e calcular horas.</p>
 <label for="aemail">E-mail</label><input id="aemail" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com">
 <label for="apass">Senha</label><input id="apass" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
-<label class="chk" id="termsrow"><input type="checkbox" id="aterms"> <span>Li e aceito que o app gera apenas um rascunho de apoio à escrita, que devo revisar e assumir como meu, e que meus dados serão tratados conforme a LGPD.</span></label>
+<label class="chk" id="termsrow"><input type="checkbox" id="aterms"> <span>Li e aceito que devo revisar o trabalho antes de entregar, que respondo por ele, e que meus dados serão tratados conforme a LGPD.</span></label>
 <div class="authbtns"><button id="alogin" type="button" class="big">Entrar</button><button id="areg" type="button" class="big">Criar minha conta</button><button id="areset" type="button" class="link">Esqueci minha senha</button></div>
 <div class="note" id="amsg" role="status"></div></div></div></div>
 
@@ -266,9 +266,9 @@ input[type=checkbox]{min-height:0!important;padding:0!important;width:22px!impor
 <div><label for="gmat">Matrícula ou RA</label><input id="gmat"></div><div><label for="gpolo">Polo</label><input id="gpolo"></div><div><label for="gorient">Orientador (opcional)</label><input id="gorient"></div><div><label for="gdisc">Disciplina (opcional)</label><input id="gdisc"></div><div><label for="glocal">Cidade</label><input id="glocal"></div><div><label for="gescola">Escola ou local</label><input id="gescola"></div></div>
 <div id="codebox" hidden><label for="gcode">Código de acesso</label><input id="gcode" autocomplete="off"></div></div>
 <div class="blk"><div class="bt"><b>3</b> O que você viveu</div>
-<label for="gnotas">Suas anotações reais: o que viu, fez, ouviu, datas, conversas</label>
-<textarea id="gnotas" rows="6" placeholder="Quanto mais detalhe real, mais específico fica o texto. Onde faltar dado, o app deixa [COMPLETAR]. Não escreva nomes de crianças nem dados pessoais."></textarea>
-<div class="tip">💡 O texto é um rascunho feito a partir das suas anotações. Leia, edite e assuma como seu. Confira as referências antes de entregar.</div></div>
+<label for="gnotas">Suas anotações (opcional): deixam o texto com a sua realidade</label>
+<textarea id="gnotas" rows="6" placeholder="Opcional. Conte o que viu e fez, datas e situações reais para o texto ficar mais específico. Sem anotações, o app escreve o trabalho completo de forma geral. Não escreva nomes de crianças nem dados pessoais."></textarea>
+<div class="tip">💡 O trabalho sai completo e já nas normas da ABNT. Leia, ajuste o que quiser e confira as referências antes de entregar.</div></div>
 <div class="buy"><div class="note" id="priceinfo"></div>
 <div class="row2"><button id="gen" type="button" class="big">Gerar trabalho</button><button id="stop" type="button" class="ghost" hidden>Parar</button></div><div class="note" id="gmsg"></div></div>
 </section>
@@ -310,7 +310,7 @@ input[type=checkbox]{min-height:0!important;padding:0!important;width:22px!impor
 <div id="admusers"></div>
 <div id="admthread" hidden><h3 style="color:var(--gold2);font:600 .95rem Inter,sans-serif;margin:14px 0 6px" id="admthtitle"></h3><div id="admmsgs" class="thread"></div>
 <textarea id="admtext" rows="3" placeholder="Resposta ao aluno"></textarea><div class="row2"><button id="admsend" type="button" class="big">Responder</button></div></div></section>
-<div class="foot">MXM TRABALHOS ACADÊMICOS · Máximus Assessoria Acadêmica · Rascunho de apoio à escrita: revise antes de entregar</div></main>
+<div class="foot">MXM TRABALHOS ACADÊMICOS · Máximus Assessoria Acadêmica · Revise o trabalho antes de entregar</div></main>
 
 <script>
 function pad(n){return String(n).padStart(2,'0')}
@@ -453,7 +453,7 @@ const SECS={
   ["Introdução","tema, problema de pesquisa, justificativa e objetivos, e estrutura do trabalho"],
   ["Referencial teórico","revisão de literatura organizada por subtemas, com citações indiretas (autor, ano)"],
   ["Metodologia","tipo de pesquisa, abordagem, instrumentos e procedimentos, conforme as anotações"],
-  ["Resultados e discussão","apresente e discuta os dados que constam nas anotações; sem dados, use [COMPLETAR]"],
+  ["Resultados e discussão","apresente e discuta os dados que constam nas anotações; sem dados, analise de forma geral e fundamentada, sem inventar números"],
   ["Considerações finais","responda ao problema de pesquisa e aponte limites e caminhos futuros"],
   ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]]
 };
@@ -490,7 +490,7 @@ const MODS={
   ["Projeto Político-Pedagógico e gestão democrática","análise do PPP, do regimento, dos conselhos e da participação da comunidade, com base na LDB e nas anotações"],
   ["Acompanhamento da equipe gestora","atuação da direção e da coordenação pedagógica, reuniões, conselho de classe, formação continuada e rotina administrativa observadas"],
   ["Fundamentação teórica","gestão democrática, coordenação pedagógica e legislação, em citações indiretas (autor, ano)"],
-  ["Proposta de intervenção","se as anotações trouxerem, descreva o projeto ou ação proposta à escola; sem dados, use [COMPLETAR]"],
+  ["Proposta de intervenção","se as anotações trouxerem, descreva o projeto ou ação proposta à escola; sem dados, analise de forma geral e fundamentada, sem inventar números"],
   ["Análise e reflexão","relacione a vivência com a teoria e com a futura atuação profissional"],
   ["Considerações finais","aprendizagens e desafios"],
   ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]]
@@ -551,19 +551,19 @@ function clean(t){
 }
 function gprompt(i,list,ctx,prev){
  const [nome,guia]=list[i];
- return `Você é um redator acadêmico brasileiro ajudando um estudante a escrever o rascunho de uma seção do seu trabalho. Escreva APENAS o texto da seção "${nome}".
+ return `Você é um redator acadêmico brasileiro escrevendo uma seção completa, bem elaborada e pronta para uso de um trabalho acadêmico. Escreva APENAS o texto da seção "${nome}".
 
 DADOS DO TRABALHO
 Tipo: ${ctx.tipo}${ctx.mod?', modalidade '+ctx.mod:''}${ctx.etapaEst?` (${ctx.etapaEst})`:''}
 Instituição: ${ctx.inst}
-Curso: ${ctx.curso||'[COMPLETAR: curso]'}
+Curso: ${ctx.curso||'não informado'}
 Tema: ${ctx.tema}
-Etapa ou público: ${ctx.nivel||'[COMPLETAR: etapa ou público]'}
-Escola ou local: ${ctx.escola||'[COMPLETAR: local]'}
+Etapa ou público: ${ctx.nivel||'não informado'}
+Escola ou local: ${ctx.escola||'não informado'}
 Carga horária e período: ${ctx.carga}
 
 ANOTAÇÕES REAIS DO ESTUDANTE (única fonte de fatos sobre a experiência)
-${ctx.notas||'(nenhuma anotação enviada)'}
+${ctx.notas||'(sem anotações: escreva o texto completo de forma geral, sem episódios específicos)'}
 
 SEÇÕES DO TRABALHO: ${list.map(s=>s[0]).join(' | ')}\nEstrutura e normas conforme o modelo de ${ctx.inst}.
 ${prev?`TRECHO JÁ ESCRITO NAS SEÇÕES ANTERIORES (para manter coerência, sem repetir):\n${prev}\n`:''}
@@ -572,7 +572,7 @@ O QUE ESCREVER NESTA SEÇÃO: ${guia}
 REGRAS
 - Português do Brasil, norma culta, primeira pessoa quando for relato de experiência, impessoal na fundamentação. Tom de graduando: claro, sem exagero, sem frases de efeito.
 - Varie o tamanho das frases e o início dos parágrafos. Evite lugares-comuns como "no mundo atual", "é fundamental ressaltar", "vale destacar" e listas de três adjetivos.
-- ABNT: citações indiretas no formato (SOBRENOME, ano) ou Sobrenome (ano). Sem número de página, sem citação literal. Não invente fatos, nomes, datas, números nem falas. Se faltar dado, escreva [COMPLETAR: o que falta].
+- ABNT: citações indiretas no formato (SOBRENOME, ano) ou Sobrenome (ano). Sem número de página, sem citação literal. Não invente nomes, datas, números, falas nem episódios específicos que não constem nas anotações. Quando as anotações não trouxerem um detalhe, escreva o trecho completo de forma geral (a prática, a fundamentação e a análise), sem afirmar episódios inventados e sem usar colchetes ou marcadores de pendência.
 - BNCC: cite competências e habilidades só com código que você tem certeza que existe; se não tiver certeza, descreva a ideia e escreva [CONFERIR CÓDIGO BNCC]. Legislação só a que existe (LDB 9.394/1996, Lei 11.788/2008, Lei 13.146/2015 etc.).
 - Autores e obras: só os que existem e que você conhece bem. Prefira poucos e certos a muitos duvidosos.
 - Não use travessão. Não use markdown, asteriscos, nem títulos dentro do texto. Parágrafos separados por linha em branco.
@@ -683,7 +683,7 @@ function conferencia(){
  const curtas=G.secs.filter(s=>!/^(resumo|referências)/i.test(s.title)&&s.el.textContent.split(/\s+/).length<60).map(s=>s.title);
  const emp=G.secs.filter(s=>!s.el.textContent.trim()).length;
  const itens=[ok(!emp,'Todas as seções têm texto'),ok(!curtas.length,'Seções com tamanho adequado'+(curtas.length?': complete '+curtas.join(', '):'')),ok(nref>=3,'Referências em ordem alfabética (NBR 6023): '+nref+' obra(s). Confira cada uma antes de entregar'),ok(cit>=2,'Citações indiretas no texto (autor, ano): '+cit),ok(pend().length===0,'Sem [COMPLETAR] ou [CONFERIR] pendentes'),ok(pal>=400,'Extensão do texto: '+pal+' palavras'),
-  '<div class="note">A formatação ABNT (margens, fonte, espaçamento, paginação, sumário) é aplicada automaticamente na exportação. O conteúdo é sempre rascunho: leia, edite e confira.</div>'];
+  '<div class="note">A formatação ABNT (margens, fonte, espaçamento, paginação, sumário) é aplicada automaticamente na exportação. Leia o texto completo, ajuste o que quiser e confira as referências antes de entregar.</div>'];
  const c=$('conf');c.hidden=false;c.innerHTML='<b>Conferência antes de exportar</b>'+itens.join('')
 }
 function citesOf(t){const s=new Set();(t.match(/\(([A-ZÁÉÍÓÚÂÊÔÃÕÇ][^()]{1,50}?),?\s*\d{4}[a-z]?\)|[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+(?: e [A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+)?\s*\(\d{4}[a-z]?\)/g)||[]).forEach(x=>s.add(x.replace(/^\(|\)$/g,'').trim()));return [...s].join('; ')}
@@ -737,7 +737,8 @@ async function refazer(i){
  s.rb.disabled=false;s.rb.textContent='Refazer esta seção';G.busy=false;contaPend();conferencia();
 }
 function pend(){return G.secs.map(s=>s.el.textContent).join(' ').match(/\[(COMPLETAR|CONFERIR)[^\]]*\]/g)||[]}
-function contaPend(){const n=pend().length;$('gcount').textContent=n?`${n} ponto(s) com [COMPLETAR] ou [CONFERIR]. Preencha com seus dados reais: a exportação só libera sem pendências.`:''}
+function pendBloq(){return pend().filter(x=>/COMPLETAR/.test(x))}
+function contaPend(){const n=pend().length;$('gcount').textContent=n?`${n} ponto(s) marcado(s) com [CONFERIR]: confira a referência ou o código indicado e apague a marca. Você pode exportar mesmo assim.`:''}
 function fullText(){return G.secs.map(s=>(s.num?s.num+' ':'')+s.title.toUpperCase()+'\n\n'+s.el.textContent).join('\n\n')}
 function loadLib(src,test){return test()?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function dados(){
@@ -755,7 +756,7 @@ function natureza(d){
 }
 function checkExport(){
  if(!G.secs.length){$('gdmsg').textContent='Gere o trabalho primeiro.';return false}
- const n=pend().length;if(n){$('gdmsg').textContent=`Ainda há ${n} ponto(s) com [COMPLETAR] ou [CONFERIR]. Resolva antes de exportar.`;return false}
+ const n=pendBloq().length;if(n){$('gdmsg').textContent=`Ainda há ${n} ponto(s) com [COMPLETAR]. Preencha antes de exportar.`;return false}
  if(!$('gnome').value.trim()||!$('gcurso').value.trim()||!$('glocal').value.trim()){$('gdmsg').textContent='Preencha nome, curso e cidade para a capa.';return false}
  return true;
 }
