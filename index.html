@@ -367,14 +367,33 @@ function calc(cfg){
   return {days,weeks,warnings,perDay,total:cfg.total,first:days[0],last,count:days.length};
 }
 const PRESETS={
- "UNIGRANDE":{"Alfabetização e Ciclo Complementar (150 h)":{total:150,min:2,acts:[["Alfabetização (1º ao 3º ano)",75],["Ciclo complementar (4º e 5º ano)",75]],nota:"Regras UNIGRANDE: de 2 a 6 h por dia, até 30 h por semana, sem fins de semana, feriados, recessos e férias. Horas fora dessa regra são descontadas."}},
+ "UNIGRANDE":{"Alfabetização e Ciclo Complementar (150 h)":{total:150,min:2,acts:[["Alfabetização (1º ao 3º ano)",75],["Ciclo complementar (4º e 5º ano)",75]],nota:"Regras UNIGRANDE: de 2 a 6 h por dia, até 30 h por semana, sem fins de semana, feriados, recessos e férias. Horas fora dessa regra são descontadas."},
+   "Outra carga horária (digite o total)":{total:100,min:2,acts:[["Estágio",100]],nota:"Informe o total do seu estágio. Regras UNIGRANDE: de 2 a 6 h por dia, até 30 h por semana."}},
  "UNIFACCAMP":{"Educação Infantil (155 h)":{total:155,acts:[["Observação",55],["Participação",30],["Regência",30],["Plano de aula",15],["Relatório",25]]},
-   "Gestão escolar (60 h)":{total:60,acts:[["Observação",20],["Participação",30],["Regência",10]]},
-   "Espaço não escolar (20 h)":{total:20,acts:[["Observação",15],["Relatório",5]]}},
- "Anhanguera / Unopar":{"Observação do ambiente escolar (40 h)":{total:40,acts:[["Atividades 1 a 6 do Plano de Trabalho",40]],nota:"Divisão por atividade ainda a confirmar com o Portfólio oficial. Regra: máximo 6 h por dia e 30 h por semana; a ficha deve bater com as horas cadastradas no sistema."}},
- "Claro Educacional":{"Estágio supervisionado (Pedagogia)":{total:100,acts:[["Estágio",100]],nota:"Carga horária conforme o seu curso. Ajuste o total."}},
- "FIPEMIG":{"TCC (sem estágio)":{total:100,acts:[["Estágio",100]],nota:"Modelo de TCC da FIPEMIG disponível na etapa 4."}},
- "Outra instituição":{"Personalizado":{total:100,acts:[["Estágio",100]]}}
+   "Anos iniciais do Ensino Fundamental (155 h)":{total:155,acts:[["Observação",55],["Participação",30],["Regência",30],["Plano de aula",15],["Relatório",25]],nota:"Mesma estrutura da Educação Infantil no regulamento da UNIFACCAMP (400 h no total). Os documentos da faculdade divergem entre si, então confirme a divisão com o seu professor supervisor."},
+   "Gestão escolar (60 h)":{total:60,acts:[["Observação",20],["Participação",30],["Relatório reflexivo",10]]},
+   "Espaço não escolar (20 h)":{total:20,acts:[["Observação",15],["Relatório",5]]},
+   "EJA, 1º ciclo (5 h)":{total:5,acts:[["Observação e participação",5]]},
+   "Ensino Médio: Filosofia ou Sociologia (5 h)":{total:5,acts:[["Observação e relatório",5]]},
+   "Outra carga horária (digite o total)":{total:100,acts:[["Estágio",100]]}},
+ "Anhanguera / Unopar":{"Observação do ambiente escolar (40 h)":{total:40,acts:[["Atividades 1 a 6 do Plano de Trabalho",40]],nota:"Divisão por atividade ainda a confirmar com o Portfólio oficial. Regra: máximo 6 h por dia e 30 h por semana; a ficha deve bater com as horas cadastradas no sistema."},
+   "Educação Infantil (100 h)":{total:100,acts:[["Leitura do Manual de Estágio",4],["Visita à escola e apresentação",4],["Observação participativa",24],["Planos de aula para a regência",20],["Regência",24],["Relatório final de estágio",24]],nota:"Modelo Unopar/Anhanguera: 100 h, sendo 52 h na escola e 48 h de atividades fora do campo. Confirme a divisão no manual do seu curso, porque ela pode mudar por turma. Regra: máximo 6 h por dia e 30 h por semana."},
+   "Anos iniciais do Ensino Fundamental (100 h)":{total:100,acts:[["Leitura do Manual de Estágio",4],["Visita à escola e apresentação",4],["Observação participativa",24],["Planos de aula para a regência",20],["Regência",24],["Relatório final de estágio",24]],nota:"Modelo Unopar/Anhanguera: 100 h, sendo 52 h na escola e 48 h de atividades fora do campo. Confirme a divisão no manual do seu curso, porque ela pode mudar por turma. Regra: máximo 6 h por dia e 30 h por semana."},
+   "Gestão escolar (100 h)":{total:100,acts:[["Estágio de gestão escolar",100]],nota:"Divisão por atividade a confirmar no manual do seu curso. Regra: máximo 6 h por dia e 30 h por semana."},
+   "Outra carga horária (digite o total)":{total:100,acts:[["Estágio",100]],nota:"Informe o total do seu estágio. Regra: máximo 6 h por dia e 30 h por semana."}},
+ "Claro Educacional":{"Estágio supervisionado (Pedagogia)":{total:100,acts:[["Estágio",100]],nota:"Carga horária conforme o seu curso. Ajuste o total."},
+   "Outra carga horária (digite o total)":{total:100,acts:[["Estágio",100]],nota:"Informe o total do seu estágio."}},
+ "FIPEMIG":{"TCC (sem estágio)":{total:100,acts:[["Estágio",100]],nota:"Modelo de TCC da FIPEMIG disponível na etapa 4."},
+   "Estágio (digite o total)":{total:100,acts:[["Estágio",100]],nota:"Informe o total do seu estágio."}},
+ "Outra instituição":{"Personalizado (digite o total)":{total:100,acts:[["Estágio",100]],nota:"Digite o total de horas do seu estágio e, se quiser, divida por atividade."},
+   "Educação Infantil (100 h)":{total:100,acts:[["Observação",30],["Planejamento",20],["Regência",30],["Relatório",20]],nota:"Modelo comum em Pedagogia. Confirme a carga e a divisão no manual da sua faculdade."},
+   "Anos iniciais do Ensino Fundamental (100 h)":{total:100,acts:[["Observação",30],["Planejamento",20],["Regência",30],["Relatório",20]],nota:"Modelo comum em Pedagogia. Confirme a carga e a divisão no manual da sua faculdade."},
+   "Gestão escolar (100 h)":{total:100,acts:[["Observação",40],["Participação",40],["Relatório",20]],nota:"Modelo comum em Pedagogia. Confirme a carga e a divisão no manual da sua faculdade."},
+   "Educação Infantil (140 h)":{total:140,acts:[["Observação",50],["Planejamento",30],["Regência",40],["Relatório",20]],nota:"Algumas faculdades usam 140 h na Educação Infantil. Confirme no seu manual."},
+   "Anos iniciais, 1º ao 3º ano (80 h)":{total:80,acts:[["Observação",25],["Planejamento",15],["Regência",25],["Relatório",15]]},
+   "Anos iniciais, 4º e 5º ano (80 h)":{total:80,acts:[["Observação",25],["Planejamento",15],["Regência",25],["Relatório",15]]},
+   "Gestão escolar (60 h)":{total:60,acts:[["Observação",20],["Participação",30],["Relatório",10]]},
+   "EJA (40 h)":{total:40,acts:[["Observação",15],["Regência",15],["Relatório",10]]}}
 };
 const $=i=>document.getElementById(i);
 const DN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
