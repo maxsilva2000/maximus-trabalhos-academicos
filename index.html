@@ -209,10 +209,39 @@ details.card>summary{font:700 1.1rem Inter,sans-serif}
 input[type=checkbox]{min-height:0!important;padding:0!important;width:22px!important;height:22px!important;flex:none;accent-color:#f7b733;background:none;border-radius:6px}
 #termsrow[hidden],#areg[hidden],#alogin[hidden],#areset[hidden]{display:none!important}
 @media(max-width:520px){#gencard .g2,#faculdade .g2{grid-template-columns:1fr}}
+/* busca de faculdade */
+.picked{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:rgba(74,222,154,.08);border:1px solid rgba(74,222,154,.4)}
+.picked .pk{flex:1;min-width:0}.picked b{display:block;font:800 1.05rem Inter,sans-serif}.picked span{display:block;color:var(--mut);font-size:.84rem;white-space:normal}
+.picked button{width:auto;min-height:40px;padding:8px 14px}
+#instlist{max-height:300px;overflow:auto;margin-top:10px;display:grid;gap:8px;overscroll-behavior:contain}
+#instlist button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%;min-height:56px;padding:11px 14px;background:rgba(255,255,255,.05);border:1px solid var(--line);box-shadow:none;color:#fff;border-radius:14px;font-weight:500}
+#instlist button:hover,#instlist button:focus-visible{border-color:var(--vio);background:rgba(139,123,255,.14)}
+#instlist b{font:800 .95rem Inter,sans-serif}#instlist small{color:var(--mut);font-size:.8rem;white-space:normal}
+.bd{display:inline-block;padding:2px 9px;border-radius:999px;font:700 .68rem Inter,sans-serif;margin-left:8px;vertical-align:middle}
+.bd.pu{background:rgba(74,222,154,.16);color:#7ff0b8}.bd.pr{background:rgba(139,123,255,.2);color:#cfc8ff}
+.pf{display:flex;gap:8px;margin-top:10px}.pf button{flex:1;min-height:40px;padding:8px;font-size:.88rem!important;background:rgba(255,255,255,.06);color:var(--mut);box-shadow:none;border:1px solid var(--line)}
+.pf button.on{background:var(--grad);color:#1b1305;border-color:transparent}
+.tpl{margin-top:12px;padding:11px 13px;border-radius:12px;font-size:.84rem;background:rgba(255,255,255,.05);border:1px solid var(--line);color:#e6e4f2}
+.tpl.sp{background:rgba(74,222,154,.1);border-color:rgba(74,222,154,.4)}
+#tipowrap{margin-top:14px}
+/* passo a passo */
+.wz{margin:6px 0 4px}.wzbar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.wzbar i{display:block;height:100%;width:33%;background:var(--grad);border-radius:99px;transition:width .35s ease}
+.wzsteps{display:flex;justify-content:space-between;margin-top:8px;font:600 .78rem Inter,sans-serif;color:var(--mut)}.wzsteps span.on{color:var(--gold2)}
+.wznav{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:16px}.wznav button{min-height:54px}
+.devbtn{width:auto!important;min-height:36px!important;padding:6px 12px!important;font-size:.82rem!important;background:rgba(139,123,255,.2);color:#e5e1ff;border:1px solid rgba(139,123,255,.5);box-shadow:none}
+.stepx[hidden]{display:none!important}
+.picked .pk>span{display:block}
+.picked .pk b .bd{display:inline-block}
+#pf button{background:rgba(255,255,255,.06)!important;color:var(--mut)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+#pf button.on{background:var(--grad)!important;color:#1b1305!important;border-color:transparent!important}
+#instlist button{background:rgba(255,255,255,.05)!important;color:#fff!important;box-shadow:none!important;border:1px solid var(--line)!important}
+#instlist button:hover,#instlist button:focus-visible{background:rgba(139,123,255,.16)!important}
+#wznav .ghost{background:rgba(255,255,255,.06)!important;color:#fff!important}
+.picked .ghost{background:rgba(255,255,255,.08)!important;color:#fff!important}
 </style>
 <div class="mesh" aria-hidden="true"></div>
 <nav class="bar"><a class="brand" href="#top" aria-label="MXM TRABALHOS ACADÊMICOS"><span class="mk">MXM</span><span class="bn">MXM TRABALHOS<small>ACADÊMICOS</small></span></a>
-<div id="acct" hidden><span id="aemailtxt"></span><span id="acred"></span><button id="alogout" type="button" class="ghost">Sair</button></div></nav>
+<div id="acct" hidden><button id="admbtn" type="button" class="devbtn" hidden>⚙ Painel</button><span id="aemailtxt"></span><span id="acred"></span><button id="alogout" type="button" class="ghost">Sair</button></div></nav>
 
 <div id="authov" hidden><div class="authwrap">
 <aside class="authside"><img src="" alt="" id="authlogo" hidden>
@@ -242,8 +271,14 @@ input[type=checkbox]{min-height:0!important;padding:0!important;width:22px!impor
 </section>
 
 <section class="card" id="faculdade"><h2><span class="ic">🎓</span>Qual é a sua faculdade?</h2>
-<div class="g2"><div><label for="inst">Instituição</label><select id="inst"></select></div>
-<div><label for="tipo">Tipo de estágio</label><select id="tipo"></select></div></div>
+<div id="picked" class="picked" hidden></div>
+<div id="pickbox"><input id="instq" type="search" placeholder="Buscar por nome ou sigla (ex.: UFMT, UNIP, Estácio)" autocomplete="off" aria-label="Buscar faculdade">
+<div class="pf" id="pf"><button type="button" class="on" data-f="">Todas</button><button type="button" data-f="Pública">Públicas</button><button type="button" data-f="Privada">Privadas</button></div>
+<div id="instlist" role="listbox" aria-label="Faculdades"></div></div>
+<select id="inst" hidden></select>
+<div id="customrow" hidden><label for="instcustom">Nome da sua faculdade</label><input id="instcustom" placeholder="Ex.: Universidade Exemplo"></div>
+<div id="tipowrap"><label for="tipo">Tipo de estágio (carga horária)</label><select id="tipo"></select></div>
+<div class="tpl" id="tpl"></div>
 <div class="note" id="presetnote"></div></section>
 
 <div class="seg" role="tablist" aria-label="O que você quer fazer"><button type="button" id="tabG" class="on" role="tab"><span>✨</span> Gerar trabalho</button><button type="button" id="tabH" role="tab"><span>🕒</span> Calcular horas</button></div>
@@ -256,6 +291,7 @@ input[type=checkbox]{min-height:0!important;padding:0!important;width:22px!impor
 <div class="note" id="paymsg" role="status"></div></div>
 
 <section class="card" id="gencard"><h2><span class="ic">✍️</span>Gerar o trabalho</h2>
+<div class="wz" id="wz"><div class="wzbar"><i id="wzfill"></i></div><div class="wzsteps"><span data-s="0">Trabalho</span><span data-s="1">Seus dados</span><span data-s="2">Gerar</span></div></div>
 <div class="blk"><div class="bt"><b>1</b> O trabalho</div>
 <div class="g2"><div><label for="gtipo">Tipo de trabalho</label><select id="gtipo"><option>Estágio supervisionado</option><option>Projeto de extensão</option><option>TCC</option><option value="Prática pedagógica (projeto de ensino)">Portfólio: prática pedagógica (projeto de ensino)</option></select></div>
 <div id="modbox"><label for="gmod">Modalidade do estágio</label><select id="gmod"><option>Observação</option><option>Coparticipação</option><option>Regência</option><option>Gestão escolar</option></select></div></div>
@@ -269,7 +305,8 @@ input[type=checkbox]{min-height:0!important;padding:0!important;width:22px!impor
 <label for="gnotas">Suas anotações (opcional): deixam o texto com a sua realidade</label>
 <textarea id="gnotas" rows="6" placeholder="Opcional. Conte o que viu e fez, datas e situações reais para o texto ficar mais específico. Sem anotações, o app escreve o trabalho completo de forma geral. Não escreva nomes de crianças nem dados pessoais."></textarea>
 <div class="tip">💡 O trabalho sai completo e já nas normas da ABNT. Leia, ajuste o que quiser e confira as referências antes de entregar.</div></div>
-<div class="buy"><div class="note" id="priceinfo"></div>
+<div class="wznav" id="wznav"><button type="button" class="ghost" id="wzback">Voltar</button><button type="button" class="big" id="wznext">Continuar</button></div>
+<div class="buy" id="buybox"><div class="note" id="priceinfo"></div>
 <div class="row2"><button id="gen" type="button" class="big">Gerar trabalho</button><button id="stop" type="button" class="ghost" hidden>Parar</button></div><div class="note" id="gmsg"></div></div>
 </section>
 
@@ -395,18 +432,117 @@ const PRESETS={
    "Gestão escolar (60 h)":{total:60,acts:[["Observação",20],["Participação",30],["Relatório",10]]},
    "EJA (40 h)":{total:40,acts:[["Observação",15],["Regência",15],["Relatório",10]]}}
 };
+/* Instituições: chave|nome oficial|Pública/Privada|UF. A chave é o valor do campo; as 6 primeiras têm modelo próprio de carga horária. */
+const INST_RAW=`UNIGRANDE|Centro Universitário UNIGRANDE|Privada|MT
+Anhanguera / Unopar|Universidade Anhanguera|Privada|MT
+UNIFACCAMP|Centro Universitário Campo Limpo Paulista (UNIFACCAMP)|Privada|SP
+Claro Educacional|Claro Educacional|Privada|SP
+FIPEMIG|Faculdade FIPEMIG|Privada|MG
+UFMT|Universidade Federal de Mato Grosso|Pública|MT
+UFR|Universidade Federal de Rondonópolis|Pública|MT
+UNEMAT|Universidade do Estado de Mato Grosso|Pública|MT
+IFMT|Instituto Federal de Mato Grosso|Pública|MT
+UFG|Universidade Federal de Goiás|Pública|GO
+UnB|Universidade de Brasília|Pública|DF
+UFMS|Universidade Federal de Mato Grosso do Sul|Pública|MS
+UFGD|Universidade Federal da Grande Dourados|Pública|MS
+UEMS|Universidade Estadual de Mato Grosso do Sul|Pública|MS
+UEG|Universidade Estadual de Goiás|Pública|GO
+UNIR|Universidade Federal de Rondônia|Pública|RO
+UFAC|Universidade Federal do Acre|Pública|AC
+UFAM|Universidade Federal do Amazonas|Pública|AM
+UFPA|Universidade Federal do Pará|Pública|PA
+UFT|Universidade Federal do Tocantins|Pública|TO
+UFMA|Universidade Federal do Maranhão|Pública|MA
+UFPI|Universidade Federal do Piauí|Pública|PI
+UFC|Universidade Federal do Ceará|Pública|CE
+UECE|Universidade Estadual do Ceará|Pública|CE
+UFRN|Universidade Federal do Rio Grande do Norte|Pública|RN
+UFPB|Universidade Federal da Paraíba|Pública|PB
+UFPE|Universidade Federal de Pernambuco|Pública|PE
+UFRPE|Universidade Federal Rural de Pernambuco|Pública|PE
+UFAL|Universidade Federal de Alagoas|Pública|AL
+UFS|Universidade Federal de Sergipe|Pública|SE
+UFBA|Universidade Federal da Bahia|Pública|BA
+UNEB|Universidade do Estado da Bahia|Pública|BA
+UFES|Universidade Federal do Espírito Santo|Pública|ES
+UFMG|Universidade Federal de Minas Gerais|Pública|MG
+UFU|Universidade Federal de Uberlândia|Pública|MG
+UFJF|Universidade Federal de Juiz de Fora|Pública|MG
+UFV|Universidade Federal de Viçosa|Pública|MG
+UFLA|Universidade Federal de Lavras|Pública|MG
+UEMG|Universidade do Estado de Minas Gerais|Pública|MG
+UFRJ|Universidade Federal do Rio de Janeiro|Pública|RJ
+UFF|Universidade Federal Fluminense|Pública|RJ
+UFRRJ|Universidade Federal Rural do Rio de Janeiro|Pública|RJ
+UERJ|Universidade do Estado do Rio de Janeiro|Pública|RJ
+UNIRIO|Universidade Federal do Estado do Rio de Janeiro|Pública|RJ
+USP|Universidade de São Paulo|Pública|SP
+UNICAMP|Universidade Estadual de Campinas|Pública|SP
+UNESP|Universidade Estadual Paulista|Pública|SP
+UFSCar|Universidade Federal de São Carlos|Pública|SP
+UNIFESP|Universidade Federal de São Paulo|Pública|SP
+UFPR|Universidade Federal do Paraná|Pública|PR
+UEL|Universidade Estadual de Londrina|Pública|PR
+UEM|Universidade Estadual de Maringá|Pública|PR
+UEPG|Universidade Estadual de Ponta Grossa|Pública|PR
+UTFPR|Universidade Tecnológica Federal do Paraná|Pública|PR
+UFSC|Universidade Federal de Santa Catarina|Pública|SC
+UDESC|Universidade do Estado de Santa Catarina|Pública|SC
+UFRGS|Universidade Federal do Rio Grande do Sul|Pública|RS
+UFSM|Universidade Federal de Santa Maria|Pública|RS
+UFPel|Universidade Federal de Pelotas|Pública|RS
+UFFS|Universidade Federal da Fronteira Sul|Pública|SC
+UNIC|Universidade de Cuiabá (UNIC)|Privada|MT
+UNIRONDON|Centro Universitário Cândido Rondon (UNIRONDON)|Privada|MT
+UNIVAG|Centro Universitário de Várzea Grande (UNIVAG)|Privada|MT
+UNIVAR|Universidade do Vale do Araguaia (UNIVAR)|Privada|MT
+FASIPE|Faculdade de Sinop (FASIPE)|Privada|MT
+UNIP|Universidade Paulista (UNIP)|Privada|SP
+Cruzeiro do Sul|Universidade Cruzeiro do Sul|Privada|SP
+UNINTER|Centro Universitário Internacional (UNINTER)|Privada|PR
+UniCesumar|Centro Universitário Cesumar (UniCesumar)|Privada|PR
+Estácio|Universidade Estácio de Sá|Privada|RJ
+Pitágoras|Faculdade Pitágoras|Privada|MG
+Uniasselvi|Centro Universitário Leonardo da Vinci (UNIASSELVI)|Privada|SC
+UNIFRAN|Universidade de Franca (UNIFRAN)|Privada|SP
+Uniube|Universidade de Uberaba (Uniube)|Privada|MG
+UNIFAEL|Centro Universitário FAEL|Privada|PR
+UNIDERP|Universidade Anhanguera-UNIDERP|Privada|MS
+UNIGRAN|Centro Universitário da Grande Dourados (UNIGRAN)|Privada|MS
+UNISUL|Universidade do Sul de Santa Catarina (UNISUL)|Privada|SC
+UNIVALI|Universidade do Vale do Itajaí (UNIVALI)|Privada|SC
+UNISINOS|Universidade do Vale do Rio dos Sinos (UNISINOS)|Privada|RS
+Mackenzie|Universidade Presbiteriana Mackenzie|Privada|SP
+PUC-SP|Pontifícia Universidade Católica de São Paulo|Privada|SP
+PUC-Rio|Pontifícia Universidade Católica do Rio de Janeiro|Privada|RJ
+PUC Minas|Pontifícia Universidade Católica de Minas Gerais|Privada|MG
+PUCRS|Pontifícia Universidade Católica do Rio Grande do Sul|Privada|RS
+PUC-PR|Pontifícia Universidade Católica do Paraná|Privada|PR
+PUC Goiás|Pontifícia Universidade Católica de Goiás|Privada|GO
+UNIFOR|Universidade de Fortaleza (UNIFOR)|Privada|CE
+UNIFACS|Universidade Salvador (UNIFACS)|Privada|BA
+Uninassau|Centro Universitário Maurício de Nassau (UNINASSAU)|Privada|PE
+UNAMA|Universidade da Amazônia (UNAMA)|Privada|PA
+UniEvangélica|Centro Universitário de Anápolis (UniEvangélica)|Privada|GO
+Alfa|Centro Universitário Alfa (UniAlfa)|Privada|GO
+Outra instituição|Outra instituição|Privada|`;
+const INSTS=INST_RAW.split('\n').map(l=>{const [k,n,t,u]=l.split('|');const w=n.split(' ')[0];const art=/^(Centro|Instituto|Colégio)$/.test(w)?'do':/^(Universidade|Faculdade|Pontifícia|Claro)/.test(w)?'da':'de';return {k,n,t,u,art}});
+const INST_BY={};INSTS.forEach(i=>INST_BY[i.k]=i);
+function presetsOf(k){return PRESETS[k]||PRESETS['Outra instituição']}
+
 const $=i=>document.getElementById(i);
 const DN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const DNL=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
-$('inst').innerHTML=Object.keys(PRESETS).map(k=>`<option>${k}</option>`).join('');
+$('inst').innerHTML=INSTS.map(i=>`<option value="${i.k}">${i.k}</option>`).join('');
 $('perday').innerHTML=[1,2,3,4,5,6].map(n=>`<option value="${n}"${n===6?' selected':''}>${n} h</option>`).join('');
 $('wd').innerHTML=[1,2,3,4,5,6,0].map(n=>`<label><input type="checkbox" id="wd${n}" ${n>=1&&n<=5?'checked':''}><span>${DN[n]}</span></label>`).join('');
 const today=new Date();today.setDate(today.getDate()+1);$('start').value=isoD(today);
-function fillTipos(){const t=PRESETS[$('inst').value];$('tipo').innerHTML=Object.keys(t).map(k=>`<option>${k}</option>`).join('');applyPreset()}
+function fillTipos(){const t=presetsOf($('inst').value);$('tipo').innerHTML=Object.keys(t).map(k=>`<option>${k}</option>`).join('');applyPreset()}
 function addAct(n,h){const d=document.createElement('div');d.className='act';
  d.innerHTML=`<input class="an" value="${n}" aria-label="Atividade"><input class="ah" type="number" min="0" step="0.5" value="${h}" aria-label="Horas"><button type="button" class="ghost" aria-label="Remover">x</button>`;
  d.querySelector('button').onclick=()=>{d.remove();run()};d.addEventListener('input',()=>{syncTotal();run()});$('acts').appendChild(d)}
-function applyPreset(){const p=PRESETS[$('inst').value][$('tipo').value];$('total').value=p.total;$('acts').innerHTML='';p.acts.forEach(a=>addAct(a[0],a[1]));
+function applyPreset(){const p=presetsOf($('inst').value)[$('tipo').value];$('total').value=p.total;$('acts').innerHTML='';p.acts.forEach(a=>addAct(a[0],a[1]));
  $('minday').value=p.min||0;$('presetnote').textContent=p.nota||'';run()}
 function syncTotal(){const s=[...document.querySelectorAll('.ah')].reduce((a,e)=>a+(+e.value||0),0);if(s>0)$('total').value=s}
 function feriados(){if(!$('nfer').checked||!$('start').value)return[];const y=+$('start').value.slice(0,4),o=[];for(let a=y;a<=y+1;a++)['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25'].forEach(m=>o.push(a+'-'+m));return o}
@@ -751,8 +887,10 @@ function loadLib(src,test){return test()?Promise.resolve():new Promise((ok,no)=>
 function dados(){
  const tipo=$('gtipo').value,inst=$('inst').value;
  const unig=inst==='UNIGRANDE'&&tipo==='Estágio supervisionado';
- return {tipo,inst,unig,instProp:{'UNIGRANDE':'do Centro Universitário UNIGRANDE','Anhanguera / Unopar':'da Universidade Anhanguera','Claro Educacional':'da Claro Educacional','FIPEMIG':'da FIPEMIG'}[inst]||('de '+inst),
-  instNome:({'UNIGRANDE':'CENTRO UNIVERSITÁRIO UNIGRANDE','Anhanguera / Unopar':'UNIVERSIDADE ANHANGUERA','Claro Educacional':'CLARO EDUCACIONAL','FIPEMIG':'FIPEMIG'}[inst]||inst).toUpperCase(),
+ const I=INST_BY[inst]||{n:inst,art:'de'};const cust=($('instcustom')&&$('instcustom').value.trim())||'';
+ const nomeInst=(inst==='Outra instituição'&&cust)?cust:I.n;
+ return {tipo,inst,unig,instProp:(inst==='Outra instituição'&&!cust)?'da instituição':(I.art+' '+nomeInst),
+  instNome:nomeInst.toUpperCase(),
   etapa:$('tipo').value.replace(/\s*\(.*\)\s*$/,''),
   nome:$('gnome').value.trim(),curso:$('gcurso').value.trim(),tema:temaEfetivo(),local:$('glocal').value.trim(),ano:String(new Date().getFullYear()),
   mat:$('gmat').value.trim(),polo:$('gpolo').value.trim(),orient:$('gorient').value.trim(),disc:$('gdisc').value.trim()};
@@ -867,6 +1005,48 @@ cuse('sample').then(s=>{if(!s&&API_URL&&!AUTH_ON)$('codebox').hidden=false});
   $('apass').autocomplete=up?'new-password':'current-password';$('amsg').textContent=''};
  $('tabin').onclick=()=>mode(false);$('tabup').onclick=()=>mode(true);mode(false);
  const dn=$('gen');if(dn)new MutationObserver(()=>{}).observe(dn,{attributes:true});
+})();
+
+/* ---- busca de faculdade, passo a passo e botão do painel ---- */
+(function(){
+ const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const P={f:''};
+ function tplInfo(){const inst=$('inst').value,t=$('gtipo')?$('gtipo').value:'';const sp=!!INST_SECS[inst+'|'+t]||(inst==='UNIGRANDE'&&t==='Estágio supervisionado');
+  const el=$('tpl');el.className='tpl'+(sp?' sp':'');
+  el.textContent=sp?'Modelo da faculdade aplicado: estrutura de seções e capa seguem o modelo de '+(INST_BY[inst]?INST_BY[inst].k:inst)+'.':'Formatação ABNT (NBR 14724): capa, folha de rosto, sumário, paginação e referências. É o padrão aceito pela maioria das faculdades. Se a sua exige um modelo próprio, confira o manual antes de entregar.'}
+ function renderPicked(){const i=INST_BY[$('inst').value];const el=$('picked');
+  el.innerHTML=`<div class="pk"><b>${i.k}<span class="bd ${i.t==='Pública'?'pu':'pr'}">${i.k==='Outra instituição'?'Outra':i.t}${i.u?' · '+i.u:''}</span></b><span>${i.k==='Outra instituição'?'Digite o nome abaixo':i.n}</span></div><button type="button" class="ghost" id="pkchg">Trocar</button>`;
+  el.hidden=false;$('pickbox').hidden=true;$('customrow').hidden=i.k!=='Outra instituição';$('pkchg').onclick=()=>{$('pickbox').hidden=false;el.hidden=true;$('instq').focus()};tplInfo()}
+ function choose(k){$('inst').value=k;$('inst').dispatchEvent(new Event('change'));renderPicked()}
+ function render(){const q=norm($('instq').value.trim());let r=INSTS.filter(i=>i.k!=='Outra instituição'&&(!P.f||i.t===P.f)&&(!q||norm(i.k+' '+i.n+' '+i.u).includes(q)));
+  if(q)r.sort((a,b)=>(norm(b.k).startsWith(q)-norm(a.k).startsWith(q)));
+  const L=$('instlist');L.innerHTML='';
+  r.slice(0,60).forEach(i=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.innerHTML=`<b>${i.k}<span class="bd ${i.t==='Pública'?'pu':'pr'}">${i.t} · ${i.u}</span></b><small>${i.n}</small>`;b.onclick=()=>choose(i.k);L.appendChild(b)});
+  const o=document.createElement('button');o.type='button';o.innerHTML='<b>Não encontrei a minha faculdade</b><small>Digite o nome dela e use a formatação ABNT padrão</small>';o.onclick=()=>choose('Outra instituição');L.appendChild(o)}
+ $('instq').addEventListener('input',render);
+ document.querySelectorAll('#pf button').forEach(b=>b.onclick=()=>{P.f=b.dataset.f;document.querySelectorAll('#pf button').forEach(x=>x.classList.toggle('on',x===b));render()});
+ $('tipo').addEventListener('change',tplInfo);$('gtipo').addEventListener('change',tplInfo);
+ render();renderPicked();
+ /* painel do desenvolvedor */
+ const ab=$('admbtn');const syncAdm=()=>{ab.hidden=$('admcard').hidden};
+ new MutationObserver(syncAdm).observe($('admcard'),{attributes:true,attributeFilter:['hidden']});syncAdm();
+ ab.onclick=()=>{$('admcard').scrollIntoView({behavior:'smooth',block:'start'})};
+ /* passo a passo do gerador */
+ const blks=[...document.querySelectorAll('#gencard .blk')];
+ const steps=[[blks[0]],[blks[1]],[blks[2],$('buybox')]];let cur=0;
+ steps.flat().forEach(e=>e.classList.add('stepx'));
+ const need=(s)=>{const m=$('gmsg');
+  if(s===0){if(!$('gtema').value.trim()&&$('gtipo').value!=='Estágio supervisionado'){m.textContent='Digite o tema do trabalho para continuar.';$('gtema').focus();return false}}
+  if(s===1){const f=[['gnome','seu nome'],['gcurso','o curso'],['glocal','a cidade']].find(x=>!$(x[0]).value.trim());if(f){m.textContent='Preencha '+f[1]+' para continuar.';$(f[0]).focus();return false}}
+  m.textContent='';return true};
+ function go(n,sc){cur=Math.max(0,Math.min(2,n));steps.forEach((g,i)=>g.forEach(e=>e.hidden=i!==cur));
+  $('wzfill').style.width=((cur+1)/3*100)+'%';document.querySelectorAll('#wz .wzsteps span').forEach((s,i)=>s.classList.toggle('on',i===cur));
+  $('wzback').style.visibility=cur?'visible':'hidden';$('wznav').hidden=cur===2;$('wznext').textContent=cur===1?'Continuar':'Continuar';
+  if(sc)$('gencard').scrollIntoView({behavior:'smooth',block:'start'})}
+ $('wznext').onclick=()=>{if(need(cur))go(cur+1,1)};$('wzback').onclick=()=>go(cur-1,1);
+ document.querySelectorAll('#wz .wzsteps span').forEach((s,i)=>s.onclick=()=>{if(i<=cur||need(cur))go(i)});
+ const g0=$('gen').onclick;$('gen').onclick=()=>{if(need(0)&&need(1))g0();else go(need(0)?1:0,1)};
+ go(0,0);window.wzGo=go;
 })();
 
 fillTipos();
