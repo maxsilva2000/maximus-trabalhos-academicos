@@ -270,6 +270,7 @@ button.ur{display:block;width:100%;text-align:left;background:rgba(255,255,255,.
 .wb{display:flex;gap:6px}.wb button{width:auto;min-height:42px;padding:8px 14px;font-size:.85rem!important}.wb .ghost{background:rgba(255,255,255,.07)!important;color:#fff!important}.wb button.danger{color:#ff8a80!important;border:1px solid rgba(255,138,128,.5)!important;background:transparent!important}
 #mywork>summary{font:700 1.05rem Inter,sans-serif;cursor:pointer}
 .assin{border:1.5px dashed var(--line,#cbd5e1);border-radius:14px;padding:12px 14px;margin:0 0 12px;background:rgba(99,102,241,.05)}
+.escbox{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--s1)}.escbox .bt2{font:700 .92rem Inter,sans-serif;margin-bottom:2px}
 </style>
 
 <div class="mesh" aria-hidden="true"></div>
@@ -335,7 +336,16 @@ button.ur{display:block;width:100%;text-align:left;background:rgba(255,255,255,.
 <label for="gtema" id="gtemal">Tema</label><input id="gtema" placeholder="Ex.: Alfabetização de alunos com deficiência"></div>
 <div class="blk"><div class="bt"><b>2</b> Seus dados</div>
 <div class="g2"><div><label for="gnome">Seu nome</label><input id="gnome" autocomplete="name"></div><div><label for="gcurso">Curso</label><input id="gcurso" placeholder="Pedagogia"></div>
-<div><label for="gmat">Matrícula ou RA</label><input id="gmat"></div><div><label for="gpolo">Polo</label><input id="gpolo"></div><div><label for="gorient">Orientador (opcional)</label><input id="gorient"></div><div><label for="gdisc">Disciplina (opcional)</label><input id="gdisc"></div><div><label for="glocal">Cidade</label><input id="glocal"></div><div><label for="gescola">Escola ou local</label><input id="gescola"></div></div>
+<div><label for="gmat">Matrícula ou RA</label><input id="gmat"></div><div><label for="gpolo">Polo</label><input id="gpolo"></div><div><label for="gorient">Orientador (opcional)</label><input id="gorient"></div><div><label for="gdisc">Disciplina (opcional)</label><input id="gdisc"></div><div><label for="glocal">Cidade</label><input id="glocal"></div><div><label for="gescola">Escola ou local (nome)</label><input id="gescola" autocomplete="off"></div></div>
+<div id="escbox" class="escbox" hidden><div class="bt2">🏫 Dados da escola ou instituição (campo de estágio ou extensão)</div>
+<p class="note" style="margin:2px 0 8px">Preencha o que souber. O que ficar em branco não será inventado: o texto fala dela de forma geral. Esses dados também ajudam a contratar a assinatura da escola.</p>
+<div class="g2"><div><label for="esc_fant">Nome fantasia</label><input id="esc_fant"></div><div><label for="esc_cnpj">CNPJ</label><input id="esc_cnpj" inputmode="numeric" placeholder="00.000.000/0000-00"></div>
+<div><label for="esc_end">Endereço (rua e número)</label><input id="esc_end"></div><div><label for="esc_bairro">Bairro</label><input id="esc_bairro"></div>
+<div><label for="esc_cid">Cidade e UF</label><input id="esc_cid" placeholder="Ex.: Rondonópolis, MT"></div><div><label for="esc_tel">Telefone</label><input id="esc_tel" inputmode="tel"></div>
+<div><label for="esc_mail">E-mail da escola</label><input id="esc_mail" type="email"></div><div><label for="esc_dir">Diretor(a)</label><input id="esc_dir"></div>
+<div><label for="esc_coord">Coordenador(a) pedagógico(a)</label><input id="esc_coord"></div><div><label for="esc_sup">Professor(a) supervisor(a) ou regente</label><input id="esc_sup"></div>
+<div><label for="esc_func">Nº de funcionários</label><input id="esc_func" inputmode="numeric"></div><div><label for="esc_alun">Nº de alunos</label><input id="esc_alun" inputmode="numeric"></div>
+<div><label for="esc_etapas">Etapas e turnos atendidos</label><input id="esc_etapas" placeholder="Ex.: Ed. Infantil e Fundamental I, manhã e tarde"></div><div><label for="esc_rede">Rede</label><select id="esc_rede"><option value="">Não informar</option><option>Municipal</option><option>Estadual</option><option>Federal</option><option>Particular</option></select></div></div></div>
 <div id="codebox" hidden><label for="gcode">Código de acesso</label><input id="gcode" autocomplete="off"></div></div>
 <div class="blk"><div class="bt"><b>3</b> O que você viveu</div>
 <label for="gnotas">Suas anotações (opcional): deixam o texto com a sua realidade</label>
@@ -610,7 +620,7 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lastText);$(
 const SECS={
  "Estágio supervisionado":[
   ["Introdução","apresente o estágio, a etapa, o local, o período e os objetivos, e anuncie como o relatório está organizado"],
-  ["Caracterização da escola","descreva a escola, a turma e o contexto apenas com o que consta nas anotações"],
+  ["Caracterização da escola","descreva a escola, a turma e o contexto apenas com o que consta nas anotações e nos dados da escola informados"],
   ["Fundamentação teórica","relacione o tema com a legislação e autores da área da educação, em citações indiretas (autor, ano)"],
   ["Descrição das atividades","narre em ordem as atividades realizadas, com datas e horas quando houver nas anotações"],
   ["Análise e reflexão","relacione o vivido com a teoria, com a BNCC quando pertinente, e com a futura prática docente"],
@@ -636,7 +646,7 @@ const SECS={
 const MODS={
  "Observação":[
   ["Introdução","apresente o estágio de observação, o local, o período, a carga horária e os objetivos, e anuncie a organização do relatório"],
-  ["Caracterização da escola","localização, estrutura física, organização, equipe e Projeto Político-Pedagógico, apenas com o que consta nas anotações"],
+  ["Caracterização da escola","localização, estrutura física, organização, equipe e Projeto Político-Pedagógico, apenas com o que consta nas anotações e nos dados da escola informados"],
   ["Observação da turma e da prática do professor","rotina, relação professor e alunos, organização do tempo e do espaço, recursos e estratégias, descritas sem julgar nem intervir"],
   ["Fundamentação teórica","a observação como etapa da formação docente, o estágio na LDB e na Lei 11.788/2008, com autores em citações indiretas (autor, ano)"],
   ["Análise e reflexão","relacione o observado com a teoria e a BNCC quando pertinente, e com a futura prática docente"],
@@ -644,7 +654,7 @@ const MODS={
   ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]],
  "Coparticipação":[
   ["Introdução","apresente o estágio de coparticipação, o local, o período, a carga horária e os objetivos"],
-  ["Caracterização da escola e da turma","escola, turma e professor regente, só com dados das anotações"],
+  ["Caracterização da escola e da turma","escola, turma e professor regente, só com dados das anotações e dos dados da escola informados"],
   ["Atividades de coparticipação","em ordem, como auxiliou o professor regente: materiais, apoio individual, correção, organização da turma, com datas e horas quando houver"],
   ["Fundamentação teórica","a coparticipação como etapa da formação, mediação pedagógica e relação teoria e prática, em citações indiretas"],
   ["Análise e reflexão","o que a participação ensinou sobre planejamento, mediação e relação com os alunos, com a BNCC quando pertinente"],
@@ -652,16 +662,16 @@ const MODS={
   ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]],
  "Regência":[
   ["Introdução","apresente o estágio de regência, o local, o período, a carga horária, a turma e os objetivos"],
-  ["Caracterização da escola e da turma","escola, turma, perfil dos alunos e professor regente, só com dados das anotações"],
+  ["Caracterização da escola e da turma","escola, turma, perfil dos alunos e professor regente, só com dados das anotações e dos dados da escola informados"],
   ["Planejamento das aulas","objetivos, objetos de conhecimento e habilidades da BNCC, metodologia, recursos e avaliação, organizados em começo, meio e encerramento"],
-  ["Descrição da regência","narre as aulas ministradas em ordem, com datas, atividades e reação da turma, apenas com o que consta nas anotações"],
+  ["Descrição da regência","narre as aulas ministradas em ordem, com datas, atividades e reação da turma, apenas com o que consta nas anotações e nos dados da escola informados"],
   ["Fundamentação teórica","didática, planejamento e avaliação, com a BNCC e autores em citações indiretas"],
   ["Análise e reflexão","autoavaliação da prática: o que funcionou, dificuldades e o que mudaria, ligando teoria e prática"],
   ["Considerações finais","contribuições da regência para a formação docente"],
   ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]],
  "Gestão escolar":[
   ["Introdução","apresente o estágio em gestão escolar, o local, o período, a carga horária e os objetivos"],
-  ["Caracterização da escola","estrutura, organização administrativa e pedagógica, equipe gestora, comunidade atendida, só com dados das anotações"],
+  ["Caracterização da escola","estrutura, organização administrativa e pedagógica, equipe gestora, comunidade atendida, só com dados das anotações e dos dados da escola informados"],
   ["Projeto Político-Pedagógico e gestão democrática","análise do PPP, do regimento, dos conselhos e da participação da comunidade, com base na LDB e nas anotações"],
   ["Acompanhamento da equipe gestora","atuação da direção e da coordenação pedagógica, reuniões, conselho de classe, formação continuada e rotina administrativa observadas"],
   ["Fundamentação teórica","gestão democrática, coordenação pedagógica e legislação, em citações indiretas (autor, ano)"],
@@ -683,7 +693,7 @@ SECS["Prática pedagógica (projeto de ensino)"]=[
   ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]];
 const INST_SECS={
  "UNIGRANDE|Estágio supervisionado":[
-  ["Caracterização da escola","nome, localização, território do entorno, estrutura física, número de turmas e profissionais, só com dados das anotações"],
+  ["Caracterização da escola","nome, localização, território do entorno, estrutura física, número de turmas e profissionais, só com dados das anotações e dos dados da escola informados"],
   ["Análise da alfabetização e dos anos iniciais e da sua organização pedagógica","rotina, princípios pedagógicos e intervenções, materiais, uso dos espaços, momentos coletivos e relação família e escola, como texto dissertativo reflexivo"],
   ["Análise do planejamento e da regência realizada","como planejou a aula (objetivos, começo, meio e encerramento), como foi a regência e os desafios, com apoio da BNCC"],
   ["Reflexões finais","aprendizagens do estágio e relação com a formação docente"],
@@ -707,7 +717,7 @@ const INST_SECS={
 };
 function secsFor(tipo){const k=$('inst').value+'|'+tipo;if(tipo==='Estágio supervisionado'&&!INST_SECS[k])return MODS[$('gmod').value];return INST_SECS[k]||SECS[tipo]}
 function temaEfetivo(){const v=$('gtema').value.trim();return v||($('gtipo').value==='Estágio supervisionado'?'Estágio supervisionado de '+$('gmod').value.toLowerCase():'')}
-function ajustaTipo(){const e=$('gtipo').value==='Estágio supervisionado';$('modbox').hidden=!e;$('gtemal').textContent=e?'Foco do estágio (opcional)':'Tema';$('gtema').placeholder=e?'Ex.: Alfabetização de alunos com deficiência':'Ex.: Alfabetização de alunos com deficiência'}
+function ajustaTipo(){const e=$('gtipo').value==='Estágio supervisionado';{const x=$('escbox');if(x)x.hidden=!(e||$('gtipo').value==='Projeto de extensão')}$('modbox').hidden=!e;$('gtemal').textContent=e?'Foco do estágio (opcional)':'Tema';$('gtema').placeholder=e?'Ex.: Alfabetização de alunos com deficiência':'Ex.: Alfabetização de alunos com deficiência'}
 $('gtipo').onchange=ajustaTipo;ajustaTipo();
 
 const cuse=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
@@ -735,7 +745,7 @@ Curso: ${ctx.curso||'não informado'}
 Tema: ${ctx.tema}
 Etapa ou público: ${ctx.nivel||'não informado'}
 Escola ou local: ${ctx.escola||'não informado'}
-Carga horária e período: ${ctx.carga}
+${ctx.escDados?`DADOS DA ESCOLA INFORMADOS PELO ESTUDANTE (fatos confirmados; cite os pertinentes a esta seção, exatamente como estão, e não invente os que faltam)\n${ctx.escDados}\n`:''}Carga horária e período: ${ctx.carga}
 
 ANOTAÇÕES REAIS DO ESTUDANTE (única fonte de fatos sobre a experiência)
 ${ctx.notas||'(sem anotações: escreva o texto completo de forma geral, sem episódios específicos)'}
@@ -772,7 +782,7 @@ const prod=()=>PROD[$('gtipo').value];
 const brl=n=>'R$ '+Number(n).toFixed(2).replace('.',',');
 function showCred(){
  if(!A.user)return;const p=prod();
- {const b=$('assinbox');if(b){const ok=(p==='estagio'||p==='extensao')&&A.prices&&A.prices.assinatura&&!A.admin;b.hidden=!ok;if(ok){$('assintxt').textContent=A.assin>0?'Você já contratou a assinatura da escola. Fale com a gente pelo Suporte para combinar os detalhes.':'Quer que a escola assine o seu '+(p==='estagio'?'estágio':'projeto de extensão')+'? É um serviço opcional de '+brl(A.prices.assinatura)+', cobrado à parte do pacote de trabalhos.';$('assinbtn').textContent=A.assin>0?'Contratar de novo ('+brl(A.prices.assinatura)+')':'Contratar assinatura ('+brl(A.prices.assinatura)+')'}}}
+ {const b=$('assinbox');if(b){const ok=(p==='estagio'||p==='extensao')&&A.prices&&A.prices.assinatura&&!A.admin;b.hidden=!ok;if(ok){$('assintxt').textContent=A.assin>0?'Você já contratou a assinatura da escola. Fale com a gente pelo Suporte para combinar os detalhes.':'Quer que a escola assine o seu '+(p==='estagio'?'estágio':'projeto de extensão')+'? Preencha os dados da escola na etapa 2. É um serviço opcional de '+brl(A.prices.assinatura)+', cobrado à parte do pacote de trabalhos.';$('assinbtn').textContent=A.assin>0?'Contratar de novo ('+brl(A.prices.assinatura)+')':'Contratar assinatura ('+brl(A.prices.assinatura)+')'}}}
  $('acred').textContent=A.admin?'Administrador':((A.credits[p]||0)+' crédito(s) de '+(PL[p]||'trabalho'));
  const price=A.prices&&A.prices[p];const el=$('priceinfo');if(el)el.textContent=price?(A.admin?'Administrador: gera sem custo.':((A.credits[p]||0)>0?('Você tem '+A.credits[p]+' crédito(s) de '+PL[p]+'. Cada trabalho usa 1 crédito.'):('Pacote com '+(A.pack||5)+' trabalhos de '+PL[p]+': '+brl(price)+' no Pix. Você só paga ao gerar.'))):''
 }
@@ -807,7 +817,7 @@ async function showPay(svc){
   $('paymsg').textContent='Aguardando o pagamento. Esta tela confirma sozinha.';
   clearInterval(payTimer);let n=0;
   payTimer=setInterval(async()=>{n++;if(n>180){clearInterval(payTimer);$('paymsg').textContent='Tempo esgotado. Se já pagou, o crédito aparece na sua conta. Feche e tente de novo.';return}
-   const m=await refreshMe();if(svc){if(m&&(m.assin||0)>base){closePay();$('gmsg').textContent='Assinatura contratada. Fale com a gente pelo Suporte para combinar os detalhes.'}}else if(m&&m.credits[p]>0){closePay();gerar()}},5000);
+   const m=await refreshMe();if(svc){if(m&&(m.assin||0)>base){closePay();$('gmsg').textContent='Assinatura contratada. Enviamos os dados da escola para a gente e vamos falar com você pelo Suporte.';try{const d=escDados(),e=$('gescola').value.trim();await api('/support/send',{text:'Dados da escola para a assinatura: '+(e||'(nome não informado)')+(d?'\n'+d:'')+'\nAluno: '+$('gnome').value.trim()+' | '+$('gtipo').value})}catch(x){}}}else if(m&&m.credits[p]>0){closePay();gerar()}},5000);
  }catch(e){$('paymsg').textContent=e.message}
 }
 $('paycopy').onclick=async()=>{try{await navigator.clipboard.writeText($('payk').value);$('paymsg').textContent='Código copiado. Cole no app do seu banco.'}catch(e){$('payk').select();$('paymsg').textContent='Selecione e copie o código acima.'}};
@@ -864,11 +874,13 @@ async function callModel(prompt,onText){
  if(!r.ok){const e=await r.json().catch(()=>({}));throw {code:'api',message:e.error||('Erro '+r.status)}}
  const j=await r.json();return j.text
 }
+const ESCF=[['esc_fant','Nome fantasia'],['esc_cnpj','CNPJ'],['esc_end','Endereço'],['esc_bairro','Bairro'],['esc_cid','Cidade e UF'],['esc_tel','Telefone'],['esc_mail','E-mail'],['esc_rede','Rede'],['esc_dir','Diretor(a)'],['esc_coord','Coordenador(a) pedagógico(a)'],['esc_sup','Supervisor(a) ou regente'],['esc_func','Nº de funcionários'],['esc_alun','Nº de alunos'],['esc_etapas','Etapas e turnos']];
+function escDados(){const t=$('gtipo').value;if(t!=='Estágio supervisionado'&&t!=='Projeto de extensão')return '';return ESCF.map(([id,l])=>{const e=$(id),v=e&&e.value.trim();return v?l+': '+v:''}).filter(Boolean).join('\n')}
 async function gerar(){
  const tema=temaEfetivo();
  if(!tema){setMsg('Digite o tema do trabalho.');return}
  const tipo=$('gtipo').value,list=secsFor(tipo);
- const ctx={mod:tipo==='Estágio supervisionado'?$('gmod').value:'',tipo,inst:$('inst').value,etapaEst:tipo==='Estágio supervisionado'?$('tipo').value:'',curso:$('gcurso').value,tema,nivel:$('gnivel').value,escola:$('gescola').value,
+ const ctx={mod:tipo==='Estágio supervisionado'?$('gmod').value:'',tipo,inst:$('inst').value,etapaEst:tipo==='Estágio supervisionado'?$('tipo').value:'',curso:$('gcurso').value,tema,nivel:$('gnivel').value,escola:$('gescola').value,escDados:escDados(),
   notas:$('gnotas').value.trim(),carga:tipo==='Estágio supervisionado'?($('total').value+' h, de '+(lastText.match(/Período: (.*)/)||[0,'período a definir'])[1]):'a definir',tam:({'TCC':'entre 450 e 800 palavras','Estágio supervisionado':'entre 300 e 550 palavras','Projeto de extensão':'entre 250 e 450 palavras'}[tipo]||'entre 250 e 450 palavras')};
  G.sampleMode=!!(await cuse('sample'));
  if(!(await garantirJob()))return;
@@ -1131,7 +1143,7 @@ document.querySelectorAll('#atabs button').forEach(b=>b.onclick=()=>{AD.cur=null
 $('areload').onclick=()=>{AD.ov=null;AD.cur=null;admRender()};
 
 /* ---- trabalhos salvos ---- */
-const WF=['inst','tipo','gtipo','gmod','gnivel','gtema','gnome','gcurso','gmat','gpolo','gorient','gdisc','glocal','gescola','gnotas','instcustom'];
+const WF=['inst','tipo','gtipo','gmod','gnivel','gtema','gnome','gcurso','gmat','gpolo','gorient','gdisc','glocal','gescola','esc_fant','esc_cnpj','esc_end','esc_bairro','esc_cid','esc_tel','esc_mail','esc_dir','esc_coord','esc_sup','esc_func','esc_alun','esc_etapas','esc_rede','gnotas','instcustom'];
 let saveT=null;
 async function saveWork(now){
  if(!AUTH_ON||!A.user||!G.secs||!G.secs.length||G.sampleMode)return;
