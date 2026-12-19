@@ -466,7 +466,7 @@ body.on-h main{padding-bottom:110px}
 <div class="wz" id="wz"><div class="wzbar"><i id="wzfill"></i></div><div class="wzsteps"><span data-s="0">Trabalho</span><span data-s="1">Seus dados</span><span data-s="2">Gerar</span></div></div>
 <div class="blk"><div class="bt"><b>1</b> O trabalho</div>
 <div class="g2"><div><label for="gtipo">Tipo de trabalho</label><select id="gtipo"><option>Estágio supervisionado</option><option>Projeto de extensão</option><option>TCC</option><option value="Prática pedagógica (projeto de ensino)">Portfólio</option></select></div>
-<div id="modbox"><label for="gmod">Modalidade do estágio</label><select id="gmod"><option>Observação</option><option>Coparticipação</option><option>Regência</option><option>Gestão escolar</option></select></div></div>
+<div id="modbox"><label for="gmod">Modalidade do estágio</label><select id="gmod"><option>Observação</option><option>Coparticipação</option><option>Regência</option><option>Gestão escolar</option><option>Gestão educacional e espaços não escolares</option><option>Observação e diagnóstico do contexto escolar</option></select></div></div>
 <label for="gnivel">Etapa ou público</label><input id="gnivel" placeholder="Ex.: 3º ano do Ensino Fundamental">
 <label for="gtema" id="gtemal">Tema</label><input id="gtema" placeholder="Ex.: Alfabetização de alunos com deficiência"></div>
 <div class="blk"><div class="bt"><b>2</b> Seus dados</div>
@@ -881,6 +881,32 @@ const MODS={
   ["Análise e reflexão","autoavaliação da prática: o que funcionou, dificuldades e o que mudaria, ligando teoria e prática"],
   ["Considerações finais","contribuições da regência para a formação docente"],
   ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]],
+ "Gestão educacional e espaços não escolares":[
+  ["Introdução","apresente o estágio de gestão educacional e espaços não escolares, o local, o período, a carga horária e os objetivos, e anuncie a organização do relatório"],
+  ["Gestão democrática e atuação do pedagogo","texto dissertativo-argumentativo de 1,5 a 2 páginas articulando a gestão democrática da escola e a atuação do pedagogo em espaços escolares e não escolares, com Cury, Lima, Paro, Lück e a DCN de Pedagogia (2006) em citações indiretas"],
+  ["Análise do Regimento Escolar","localização, missão e identidade do aluno; organização (horários, turnos, séries e turmas); normas de convivência; organização administrativa e Conselho Escolar; avaliação institucional; plano de ação; participação da comunidade, só com dados das anotações e dos dados da escola informados"],
+  ["Entrevistas com a equipe diretiva e pedagógica","dois relatos, um com a direção e outro com a equipe pedagógica (formação, tempo de função, PPP, projetos, conselho de classe, gestão democrática e Conselho Escolar), em subtópicos, apenas com o que consta nas anotações, sem inventar falas nem nomes"],
+  ["Observação da organização e da gestão pedagógica baseada em dados","horários, turmas, equipe, secretaria, alimentação e recursos; como o pedagogo acompanha professores e alunos, indicadores (frequência, aprovação, abandono) e busca ativa, sem inventar números"],
+  ["Território educativo e espaços não escolares","equipamentos e parceiros do território (CRAS, CREAS, espaços culturais e esportivos, ONGs, Sistema S), articulação com a escola e o papel do pedagogo fora da escola, segundo a DCN de Pedagogia (2006)"],
+  ["Relato da reunião pedagógica ou administrativa","tipo de reunião, participantes, pauta, quem conduziu e encaminhamentos"],
+  ["Ata da reunião","ata com título; data, horário e local por extenso; participantes; finalidade (pauta); presidência; discussão; conclusão com decisões e encaminhamentos; encerramento com identificação do redator, sem inventar nomes"],
+  ["Rotina da equipe pedagógica","relato de um dia acompanhando o pedagogo: atendimento a alunos, docentes e famílias, e as impressões do estagiário"],
+  ["Plano de Ação","tema; dados de identificação; realidade da comunidade escolar; situação-problema; objetivos; abordagem teórico-metodológica com autores; procedimentos; recursos; indicadores de acompanhamento; considerações, tudo com base nas anotações, sem inventar dados"],
+  ["Apresentação do Plano de Ação à direção","relato da reunião, ajustes sugeridos pela direção e síntese da versão revisada do plano"],
+  ["Considerações finais","aprendizagens e contribuições do estágio para a formação do pedagogo gestor"],
+  ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]],
+ "Observação e diagnóstico do contexto escolar":[
+  ["Introdução","apresente o estágio de observação e diagnóstico do contexto escolar, o local, o período, a carga horária e os objetivos, e anuncie a organização do relatório"],
+  ["Relato da interação com o orientador","como foi o acompanhamento online do orientador (AVA, lives, e-mails): orientações, carta de apresentação, plano de trabalho, leituras, campo e supervisor, em texto corrido"],
+  ["Relato das leituras obrigatórias","síntese reflexiva dos textos obrigatórios sobre formação docente e observação em espaços escolares e não escolares, em citações indiretas (autor, ano), sem inventar citações literais nem páginas"],
+  ["Relato da análise do Regimento Escolar","localização, missão, identidade do aluno, organização, normas de convivência, estrutura administrativa e Conselho Escolar, avaliação, plano de ação e participação da comunidade, só com dados das anotações e dos dados da escola informados"],
+  ["Relato das entrevistas com a equipe diretiva","dois subtópicos: entrevista com a direção e entrevista com um membro da equipe pedagógica (formação, trajetória, desafios, inclusão, avaliação, relação com as famílias), apenas com o que consta nas anotações, sem inventar falas"],
+  ["Relato da observação da organização e supervisão da escola","equipe, secretaria, limpeza e manutenção, alimentação escolar e recursos pedagógicos, sem inventar números"],
+  ["Relato da observação da estrutura escolar","espaços físicos, salas, pátio, banheiros, acessibilidade, segurança e conservação, descritos só com o que consta nas anotações"],
+  ["Relato da observação em sala de aula","rotina, relação professor e alunos, estratégias, recursos e avaliação, descritos sem julgar"],
+  ["Relato da observação da rotina da equipe pedagógica","a rotina do pedagogo ou orientador: atendimento a alunos, docentes e famílias, reuniões e registros"],
+  ["Considerações finais","aprendizagens, desafios e contribuições do estágio para a formação do pedagogo"],
+  ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]],
  "Gestão escolar":[
   ["Introdução","apresente o estágio em gestão escolar, o local, o período, a carga horária e os objetivos"],
   ["Caracterização da escola","estrutura, organização administrativa e pedagógica, equipe gestora, comunidade atendida, só com dados das anotações e dos dados da escola informados"],
@@ -926,7 +952,7 @@ const INST_SECS={
   ["Considerações finais","retome objetivos e responda ao problema"],
   ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]]
 };
-function secsFor(tipo){const k=$('inst').value+'|'+tipo;if(tipo==='Estágio supervisionado'&&!INST_SECS[k])return MODS[$('gmod').value];return INST_SECS[k]||SECS[tipo]}
+function secsFor(tipo){if(tipo==='Estágio supervisionado'&&/^(Gestão educacional|Observação e diagnóstico)/.test($('gmod').value))return MODS[$('gmod').value];const k=$('inst').value+'|'+tipo;if(tipo==='Estágio supervisionado'&&!INST_SECS[k])return MODS[$('gmod').value];return INST_SECS[k]||SECS[tipo]}
 function temaEfetivo(){const v=$('gtema').value.trim();return v||($('gtipo').value==='Estágio supervisionado'?'Estágio supervisionado de '+$('gmod').value.toLowerCase():'')}
 function ajustaTipo(){const e=$('gtipo').value==='Estágio supervisionado';{const x=$('escbox');if(x)x.hidden=!(e||$('gtipo').value==='Projeto de extensão')}$('modbox').hidden=!e;const pf=$('gtipo').value.startsWith('Prática');$('gtemal').textContent=e?'Foco do estágio (opcional)':(pf?'Tema do portfólio':'Tema');$('gtema').placeholder=pf?'Digite o tema do seu portfólio':'Ex.: Alfabetização de alunos com deficiência'}
 $('gtipo').onchange=ajustaTipo;ajustaTipo();
