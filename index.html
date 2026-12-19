@@ -506,19 +506,19 @@ body.on-h main{padding-bottom:110px}
 <div class="hstep"><b>1</b> Quantas horas tem o seu estágio?</div>
 <div class="hrow"><input id="total" type="number" min="1" step="0.5" value="150" inputmode="decimal" aria-label="Carga total em horas"><span class="unit">horas</span></div>
 <div class="chipsr" id="tchips"><button type="button" data-v="40">40</button><button type="button" data-v="60">60</button><button type="button" data-v="80">80</button><button type="button" data-v="100">100</button><button type="button" data-v="120">120</button><button type="button" data-v="150">150</button><button type="button" data-v="200">200</button><button type="button" data-v="400">400</button></div>
-<div class="hstep"><b>2</b> Em que período você faz o estágio?</div>
+<div class="hstep"><b>2</b> Quantas horas por dia?</div>
+<div class="chipsr big2" id="pdchips"><button type="button" data-v="2">2 h</button><button type="button" data-v="3">3 h</button><button type="button" data-v="4">4 h</button><button type="button" data-v="5">5 h</button><button type="button" data-v="6">6 h</button></div>
+<div class="note" style="margin-top:6px">Lei do Estágio: no máximo 6 h por dia e 30 h por semana.</div>
+<div class="hstep"><b>3</b> Em que período e a que horas entra?</div>
 <div class="chipsr per" id="pchips"><button type="button" data-p="m">🌅 Manhã</button><button type="button" data-p="t">☀️ Tarde</button><button type="button" data-p="n">🌙 Noite</button><button type="button" data-p="o">✏️ Outro</button></div>
 <div class="chipsr wins" id="wchips"></div>
-<div id="manual" hidden><div class="note" style="margin:10px 0 6px">Escolha as horas por dia e o horário de entrada.</div>
-<div class="chipsr big2" id="pdchips"><button type="button" data-v="2">2 h</button><button type="button" data-v="3">3 h</button><button type="button" data-v="4">4 h</button><button type="button" data-v="5">5 h</button><button type="button" data-v="6">6 h</button></div>
-<div style="margin-top:10px"><label for="time">Horário de entrada</label><input id="time" type="time" value="07:00"></div></div>
+<div id="manual" hidden><div style="margin-top:10px"><label for="time">Horário de entrada</label><input id="time" type="time" value="07:00"></div></div>
 <select id="perday" hidden></select>
 <div class="tsum" id="tsum"></div>
-<div class="note" style="margin-top:6px">Lei do Estágio: no máximo 6 h por dia e 30 h por semana.</div>
-<div class="hstep"><b>3</b> Quando você começa?</div>
+<div class="hstep"><b>4</b> Quando você começa?</div>
 <label for="start">Data de início</label><input id="start" type="date">
 <div class="livebar" id="livebar"></div>
-<div class="hstep"><b>4</b> Em quais dias da semana?</div>
+<div class="hstep"><b>5</b> Em quais dias da semana?</div>
 <div class="days" id="wd"></div>
 <details class="adv"><summary>⚙️ Mais opções: feriados, folgas e mínimo por dia</summary>
 <label for="minday">Mínimo por dia</label><select id="minday"><option value="0">Sem mínimo</option><option value="1">1 h</option><option value="2">2 h</option></select>
@@ -765,17 +765,17 @@ const DIAL=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feir
 function rescaleActs(){const a=[...document.querySelectorAll('.act')],T=+$('total').value;if(!a.length||!(T>0))return;if(a.length===1){a[0].querySelector('.ah').value=T;return}
  const hs=a.map(x=>+x.querySelector('.ah').value||0),S=hs.reduce((p,c)=>p+c,0);if(S<=0)return;let acc=0;
  a.forEach((x,i)=>{let v=i===a.length-1?T-acc:Math.round(T*hs[i]/S*2)/2;v=Math.max(0,Math.round(v*100)/100);acc+=v;x.querySelector('.ah').value=v})}
-const WIN={m:[['07:00',6],['06:00',6]],t:[['13:00',5],['12:00',5]],n:[['18:00',4],['19:00',4]]};
+const WIN={m:['07:00','06:00','08:00'],t:['13:00','12:00','14:00'],n:['18:00','19:00']};
 let PER='m';
 const exitOf=(tm,h)=>fmtH(parseT(tm)+Math.round(h*60));
-function drawWins(){const w=$('wchips'),m=$('manual');m.hidden=PER!=='o';w.hidden=PER==='o';
- w.innerHTML=PER==='o'?'':WIN[PER].map((x,i)=>'<button type="button" data-i="'+i+'"><b>'+x[0]+' às '+exitOf(x[0],x[1])+'</b><small>'+x[1]+' h por dia</small></button>').join('')}
-function pickWin(i){const x=WIN[PER][i];$('time').value=x[0];$('perday').value=x[1]}
+function drawWins(){const w=$('wchips'),m=$('manual'),h=+$('perday').value||6;m.hidden=PER!=='o';w.hidden=PER==='o';
+ w.innerHTML=PER==='o'?'':WIN[PER].map((x,i)=>'<button type="button" data-i="'+i+'"><b>'+x+' às '+exitOf(x,h)+'</b><small>'+h+' h por dia</small></button>').join('')}
+function pickWin(i){$('time').value=WIN[PER][i]}
 function syncChips(){const tv=+$('total').value,pv=+$('perday').value,tm=$('time').value;
  document.querySelectorAll('#tchips button').forEach(b=>b.classList.toggle('on',+b.dataset.v===tv));
  document.querySelectorAll('#pdchips button').forEach(b=>b.classList.toggle('on',+b.dataset.v===pv));
  document.querySelectorAll('#pchips button').forEach(b=>b.classList.toggle('on',b.dataset.p===PER));
- if(PER!=='o')document.querySelectorAll('#wchips button').forEach(b=>{const x=WIN[PER][+b.dataset.i];b.classList.toggle('on',x[0]===tm&&x[1]===pv)});
+ if(PER!=='o'){drawWins();document.querySelectorAll('#wchips button').forEach(b=>b.classList.toggle('on',WIN[PER][+b.dataset.i]===tm))}
  $('tsum').innerHTML='🕒 Você entra às <b>'+(tm||'07:00')+'</b> e sai às <b>'+exitOf(tm||'07:00',pv)+'</b> · '+pv+' h por dia'}
 function calHTML(r,skipSet){
  const map={};r.days.forEach(d=>map[isoD(d.date)]=d);const f=r.first.date,l=r.last.date,fk=isoD(f),lk=isoD(l);let y=f.getFullYear(),m=f.getMonth();const out=[];
