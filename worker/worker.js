@@ -112,7 +112,9 @@ async function quota(env, code) {
 const b64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const b64e = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
 const LABEL = { tcc: 'TCC', estagio: 'Estágio', portfolio: 'Portfólio', extensao: 'Projeto de extensão' };
-const pricesBase = env => ({ tcc: 590, estagio: 290, portfolio: 290, extensao: 250, ...JSON.parse(env.PRICES || '{}') });
+// serviço avulso (não gera crédito): a escola assina o estágio ou o projeto de extensão do aluno
+const SERV = { assinatura: 'Assinatura da escola' };
+const pricesBase = env => ({ tcc: 590, estagio: 290, portfolio: 290, extensao: 250, assinatura: 200, ...JSON.parse(env.PRICES || '{}') });
 let jwksCache = { at: 0, keys: null };
 async function verifyFirebase(env, token) {
   const [h, p, sig] = String(token || '').split('.');
@@ -157,7 +159,7 @@ async function settle(env, payId) {
   if (!r.ok) return false;
   const p = await r.json();
   const [uid, prod] = String(p.external_reference || '').split('|');
-  if (p.status !== 'approved' || !uid || !LABEL[prod] || Number(p.transaction_amount) < (await pricesOf(env))[prod]) return false;
+  if (p.status !== 'approved' || !uid || (!LABEL[prod] && !SERV[prod]) || Number(p.transaction_amount) < (await pricesOf(env))[prod]) return false;
   // trava simples contra execuções simultâneas (webhook e conferência do app ao mesmo tempo)
   const tok = crypto.randomUUID();
   await env.DB.put('lock:' + payId, tok, { expirationTtl: 120 });
@@ -165,9 +167,17 @@ async function settle(env, payId) {
   if ((await env.DB.get('lock:' + payId)) !== tok) return true;
   if (await env.DB.get('paid:' + payId)) return true;
   await env.DB.put('paid:' + payId, '1');
+  const ur = JSON.parse((await env.DB.get('user:' + uid)) || '{}');
+  if (SERV[prod]) {
+    const ak = 'assin:' + uid, lst = JSON.parse((await env.DB.get(ak)) || '[]'); lst.push({ payId: String(payId), at: Date.now() });
+    await env.DB.put(ak, JSON.stringify(lst.slice(-20)));
+    await evAdd(env, 'pay', { uid, email: ur.email || '', prod, amount: Number(p.transaction_amount), credits: 0, payId: String(payId) });
+    await pushMsg(env, uid, 'aluno', 'Contratei a assinatura da escola (pagamento confirmado). Aguardo o contato para combinar os detalhes do meu trabalho.');
+    await env.DB.put('user:' + uid, JSON.stringify({ ...ur, unread: true }));
+    return true;
+  }
   const pack = parseInt(env.PACK_CREDITS || '5', 10);
   await addCred(env, uid, prod, pack);
-  const ur = JSON.parse((await env.DB.get('user:' + uid)) || '{}');
   await evAdd(env, 'pay', { uid, email: ur.email || '', prod, amount: Number(p.transaction_amount), credits: pack, payId: String(payId) });
   return true;
 }
@@ -220,15 +230,15 @@ async function account(request, env, path, h) {
   if (path === '/me') {
     if (env.MP_ACCESS_TOKEN) await reconcile(env, u.uid);
     const rec = await touchUser(env, u);
-    return json({ email: u.email, credits: await credits(env, u.uid), prices: pr, pack: parseInt(env.PACK_CREDITS || '5', 10), labels: LABEL, notice: (await env.DB.get('cfg:notice')) || '', admin, mustChange: !!(await env.DB.get('must:' + u.uid)), unread: !!(await env.DB.get('unreadu:' + u.uid)) }, 200, h);
+    return json({ email: u.email, credits: await credits(env, u.uid), prices: pr, pack: parseInt(env.PACK_CREDITS || '5', 10), labels: LABEL, assin: JSON.parse((await env.DB.get('assin:' + u.uid)) || '[]').length, notice: (await env.DB.get('cfg:notice')) || '', admin, mustChange: !!(await env.DB.get('must:' + u.uid)), unread: !!(await env.DB.get('unreadu:' + u.uid)) }, 200, h);
   }
   if (path === '/me/pwchanged') { await env.DB.delete('must:' + u.uid); return json({ ok: true }, 200, h); }
 
   if (path === '/pay/create') {
     const prod = body.produto;
-    if (!LABEL[prod]) return json({ error: 'Produto inválido.' }, 400, h);
+    if (!LABEL[prod] && !SERV[prod]) return json({ error: 'Produto inválido.' }, 400, h);
     if (!env.MP_ACCESS_TOKEN) return json({ error: 'Pagamento ainda não configurado.' }, 500, h);
-    const payload = { transaction_amount: pr[prod], description: 'Máximus Assessoria Acadêmica: ' + LABEL[prod], payment_method_id: 'pix', payer: { email: u.email }, external_reference: u.uid + '|' + prod, notification_url: new URL(request.url).origin + '/webhook' };
+    const payload = { transaction_amount: pr[prod], description: 'Máximus Assessoria Acadêmica: ' + (LABEL[prod] || SERV[prod]), payment_method_id: 'pix', payer: { email: u.email }, external_reference: u.uid + '|' + prod, notification_url: new URL(request.url).origin + '/webhook' };
     const r = await fetch('https://api.mercadopago.com/v1/payments', { method: 'POST', headers: { authorization: 'Bearer ' + env.MP_ACCESS_TOKEN, 'content-type': 'application/json', 'x-idempotency-key': crypto.randomUUID() }, body: JSON.stringify(payload) });
     const p = await r.json(), td = p.point_of_interaction?.transaction_data;
     if (!r.ok || !td) return json({ error: 'Não foi possível criar o Pix agora.' }, 502, h);
@@ -323,7 +333,7 @@ async function account(request, env, path, h) {
     }
     if (path === '/admin/prices') {
       const cur = JSON.parse((await env.DB.get('cfg:prices')) || '{}'), np = body.prices || {};
-      for (const p of Object.keys(LABEL)) { const v = Number(np[p]); if (np[p] != null && v >= 1 && v <= 5000) cur[p] = Math.round(v * 100) / 100; }
+      for (const p of [...Object.keys(LABEL), ...Object.keys(SERV)]) { const v = Number(np[p]); if (np[p] != null && v >= 1 && v <= 5000) cur[p] = Math.round(v * 100) / 100; }
       await env.DB.put('cfg:prices', JSON.stringify(cur)); await evAdd(env, 'adm', { act: 'preços', by: u.email });
       return json({ prices: await pricesOf(env) }, 200, h);
     }
@@ -368,7 +378,7 @@ async function account(request, env, path, h) {
       { const dr = JSON.parse((await env.DB.get('user:' + uid)) || '{}'); await evAdd(env, 'adm', { act: 'aluno excluído', uid, email: dr.email, by: u.email }); }
       await fbAdmin(env, 'delete', { localId: uid });
       for (const p of Object.keys(LABEL)) await env.DB.delete(credKey(uid, p));
-      for (const k of ['user:', 'msg:', 'pend:', 'must:', 'unreadu:']) await env.DB.delete(k + uid);
+      for (const k of ['user:', 'msg:', 'pend:', 'must:', 'unreadu:', 'assin:']) await env.DB.delete(k + uid);
       for (const k of (await env.DB.list({ prefix: 'work:' + uid + ':', limit: 200 })).keys) await env.DB.delete(k.name);
       return json({ ok: true }, 200, h);
     }

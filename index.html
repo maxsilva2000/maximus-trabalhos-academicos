@@ -269,7 +269,9 @@ button.ur{display:block;width:100%;text-align:left;background:rgba(255,255,255,.
 .wk{display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid var(--line);margin-top:10px}.wi{flex:1;min-width:0}.wi b{display:block;font-size:.95rem;word-break:break-word}.wi small{color:var(--mut)}
 .wb{display:flex;gap:6px}.wb button{width:auto;min-height:42px;padding:8px 14px;font-size:.85rem!important}.wb .ghost{background:rgba(255,255,255,.07)!important;color:#fff!important}.wb button.danger{color:#ff8a80!important;border:1px solid rgba(255,138,128,.5)!important;background:transparent!important}
 #mywork>summary{font:700 1.05rem Inter,sans-serif;cursor:pointer}
+.assin{border:1.5px dashed var(--line,#cbd5e1);border-radius:14px;padding:12px 14px;margin:0 0 12px;background:rgba(99,102,241,.05)}
 </style>
+
 <div class="mesh" aria-hidden="true"></div>
 <nav class="bar"><a class="brand" href="#top" aria-label="MXM TRABALHOS ACADÊMICOS"><span class="mk">MXM</span><span class="bn">MXM TRABALHOS<small>ACADÊMICOS</small></span></a>
 <div id="acct" hidden><span id="aemailtxt"></span><span id="acred"></span><button id="alogout" type="button" class="ghost">Sair</button></div></nav>
@@ -340,7 +342,8 @@ button.ur{display:block;width:100%;text-align:left;background:rgba(255,255,255,.
 <textarea id="gnotas" rows="6" placeholder="Opcional. Conte o que viu e fez, datas e situações reais para o texto ficar mais específico. Sem anotações, o app escreve o trabalho completo de forma geral. Não escreva nomes de crianças nem dados pessoais."></textarea>
 <div class="tip">💡 O trabalho sai completo e já nas normas da ABNT. Leia, ajuste o que quiser e confira as referências antes de entregar.</div></div>
 <div class="wznav" id="wznav"><button type="button" class="ghost" id="wzback">Voltar</button><button type="button" class="big" id="wznext">Continuar</button></div>
-<div class="buy" id="buybox"><div class="note" id="priceinfo"></div>
+<div class="buy" id="buybox"><div class="assin" id="assinbox" hidden><b>✍️ Assinatura da escola (opcional)</b><p class="note" id="assintxt" style="margin:4px 0 8px"></p><button id="assinbtn" type="button" class="ghost">Contratar assinatura</button></div>
+<div class="note" id="priceinfo"></div>
 <div class="row2"><button id="gen" type="button" class="big">Gerar trabalho</button><button id="stop" type="button" class="ghost" hidden>Parar</button></div><div class="note" id="gmsg"></div></div>
 </section>
 
@@ -769,10 +772,11 @@ const prod=()=>PROD[$('gtipo').value];
 const brl=n=>'R$ '+Number(n).toFixed(2).replace('.',',');
 function showCred(){
  if(!A.user)return;const p=prod();
+ {const b=$('assinbox');if(b){const ok=(p==='estagio'||p==='extensao')&&A.prices&&A.prices.assinatura&&!A.admin;b.hidden=!ok;if(ok){$('assintxt').textContent=A.assin>0?'Você já contratou a assinatura da escola. Fale com a gente pelo Suporte para combinar os detalhes.':'Quer que a escola assine o seu '+(p==='estagio'?'estágio':'projeto de extensão')+'? É um serviço opcional de '+brl(A.prices.assinatura)+', cobrado à parte do pacote de trabalhos.';$('assinbtn').textContent=A.assin>0?'Contratar de novo ('+brl(A.prices.assinatura)+')':'Contratar assinatura ('+brl(A.prices.assinatura)+')'}}}
  $('acred').textContent=A.admin?'Administrador':((A.credits[p]||0)+' crédito(s) de '+(PL[p]||'trabalho'));
  const price=A.prices&&A.prices[p];const el=$('priceinfo');if(el)el.textContent=price?(A.admin?'Administrador: gera sem custo.':((A.credits[p]||0)>0?('Você tem '+A.credits[p]+' crédito(s) de '+PL[p]+'. Cada trabalho usa 1 crédito.'):('Pacote com '+(A.pack||5)+' trabalhos de '+PL[p]+': '+brl(price)+' no Pix. Você só paga ao gerar.'))):''
 }
-async function refreshMe(){try{const m=await api('/me');A.credits=m.credits;A.prices=m.prices;A.pack=m.pack||5;if(!A.wl){A.wl=true;setTimeout(()=>{if(typeof loadWorks==='function')loadWorks()},50)}A.admin=m.admin;$('aemailtxt').textContent=m.email;showCred();
+async function refreshMe(){try{const m=await api('/me');A.credits=m.credits;A.prices=m.prices;A.pack=m.pack||5;A.assin=m.assin||0;if(!A.wl){A.wl=true;setTimeout(()=>{if(typeof loadWorks==='function')loadWorks()},50)}A.admin=m.admin;$('aemailtxt').textContent=m.email;showCred();
  $('supcard').hidden=false;$('supbadge').hidden=!m.unread;A.notice=m.notice||'';const nb=$('notice');nb.hidden=!A.notice;nb.textContent=A.notice;if(typeof admShow==='function')admShow(m);
  $('pwov').hidden=!m.mustChange;return m}catch(e){return null}}
 async function initAuth(){
@@ -792,9 +796,10 @@ async function initAuth(){
 }
 let payTimer=null;
 function closePay(){clearInterval(payTimer);$('paybox').hidden=true}
-async function showPay(){
- const box=$('paybox'),p=prod();box.hidden=false;$('paymsg').textContent='Gerando o Pix...';$('payqr').hidden=true;$('payk').value='';
- $('paytxt').textContent='Pacote com '+(A.pack||5)+' trabalhos de '+PL[p]+' por '+brl(A.prices[p])+', pago por Pix. Cada crédito vale 1 trabalho do mesmo tipo e você pode editar e refazer as seções sem gastar outro. A geração começa sozinha quando o pagamento for confirmado.';
+let payProd=null;
+async function showPay(svc){
+ const box=$('paybox'),p=svc||prod();payProd=p;const base=(A.assin||0);box.hidden=false;$('paymsg').textContent='Gerando o Pix...';$('payqr').hidden=true;$('payk').value='';
+ $('paytxt').textContent=svc?('Serviço adicional: assinatura da escola por '+brl(A.prices[svc])+', cobrado à parte do pacote e pago por Pix. Depois da confirmação, você combina os detalhes com a gente pelo Suporte do app.'):('Pacote com '+(A.pack||5)+' trabalhos de '+PL[p]+' por '+brl(A.prices[p])+', pago por Pix. Cada crédito vale 1 trabalho do mesmo tipo e você pode editar e refazer as seções sem gastar outro. A geração começa sozinha quando o pagamento for confirmado.');
  box.scrollIntoView({behavior:'smooth',block:'center'});
  try{
   const r=await api('/pay/create',{produto:p});
@@ -802,7 +807,7 @@ async function showPay(){
   $('paymsg').textContent='Aguardando o pagamento. Esta tela confirma sozinha.';
   clearInterval(payTimer);let n=0;
   payTimer=setInterval(async()=>{n++;if(n>180){clearInterval(payTimer);$('paymsg').textContent='Tempo esgotado. Se já pagou, o crédito aparece na sua conta. Feche e tente de novo.';return}
-   const m=await refreshMe();if(m&&m.credits[p]>0){closePay();gerar()}},5000);
+   const m=await refreshMe();if(svc){if(m&&(m.assin||0)>base){closePay();$('gmsg').textContent='Assinatura contratada. Fale com a gente pelo Suporte para combinar os detalhes.'}}else if(m&&m.credits[p]>0){closePay();gerar()}},5000);
  }catch(e){$('paymsg').textContent=e.message}
 }
 $('paycopy').onclick=async()=>{try{await navigator.clipboard.writeText($('payk').value);$('paymsg').textContent='Código copiado. Cole no app do seu banco.'}catch(e){$('payk').select();$('paymsg').textContent='Selecione e copie o código acima.'}};
@@ -1010,6 +1015,7 @@ $('gcopy').onclick=async()=>{try{await navigator.clipboard.writeText(fullText())
 $('gdl').onclick=exportDocx;$('gpdf').onclick=exportPdf;
 
 initAuth();
+const PLA={tcc:'TCC (pacote de 5)',estagio:'Estágio (pacote de 5)',portfolio:'Portfólio (pacote de 5)',extensao:'Extensão (pacote de 5)',assinatura:'Assinatura da escola (serviço extra)'};
 
 /* ---- Painel do desenvolvedor (aba própria) ---- */
 const AD={tab:'ov',users:[],cur:null,q:'',flt:'all'};
@@ -1112,11 +1118,11 @@ async function admAct(){
 }
 async function admSet(){
  const el=$('ap-aj');if(!AD.ov)AD.ov=await api('/admin/overview');const r=AD.ov;
- el.innerHTML='<h3 class="ah" style="margin-top:0">Preços por trabalho</h3><div class="g2">'+Object.keys(PL).map(k=>'<div><label for="pr_'+k+'">'+PL[k]+' (R$)</label><input id="pr_'+k+'" type="number" min="1" step="0.5" value="'+r.prices[k]+'"></div>').join('')+'</div>'
+ el.innerHTML='<h3 class="ah" style="margin-top:0">Preços por trabalho</h3><div class="g2">'+Object.keys(PLA).map(k=>'<div><label for="pr_'+k+'">'+PLA[k]+' (R$)</label><input id="pr_'+k+'" type="number" min="1" step="0.5" value="'+r.prices[k]+'"></div>').join('')+'</div>'
   +'<button type="button" class="big" id="prsave">Salvar preços</button><div class="note" id="prmsg" role="status">Vale para os próximos Pix. Para testar o Pix, coloque R$ 1 e depois volte ao preço normal.</div>'
   +'<h3 class="ah">Aviso para todos os alunos</h3><textarea id="ntxt" rows="2" maxlength="300" placeholder="Ex.: Manutenção hoje às 22h. O app pode ficar lento.">'+esc(r.notice)+'</textarea><div class="row2"><button type="button" class="big" id="nsave">Publicar aviso</button><button type="button" class="ghost" id="nclr">Remover</button></div><div class="note" id="nmsg" role="status"></div>'
   +'<h3 class="ah">Teste das IAs</h3><button type="button" class="ghost" id="aitest">Testar agora</button><div id="aires" class="note"></div>';
- $('prsave').onclick=async()=>{try{const p={};Object.keys(PL).forEach(k=>p[k]=$('pr_'+k).value);const x=await api('/admin/prices',{prices:p});AD.ov=null;A.prices=x.prices;$('prmsg').textContent='Preços salvos.'}catch(e){$('prmsg').textContent=e.message}};
+ $('prsave').onclick=async()=>{try{const p={};Object.keys(PLA).forEach(k=>p[k]=$('pr_'+k).value);const x=await api('/admin/prices',{prices:p});AD.ov=null;A.prices=x.prices;$('prmsg').textContent='Preços salvos.'}catch(e){$('prmsg').textContent=e.message}};
  $('nsave').onclick=async()=>{try{await api('/admin/notice',{text:$('ntxt').value});$('nmsg').textContent='Aviso publicado. Os alunos veem ao abrir o app.';AD.ov=null}catch(e){$('nmsg').textContent=e.message}};
  $('nclr').onclick=async()=>{try{await api('/admin/notice',{text:''});$('ntxt').value='';$('nmsg').textContent='Aviso removido.';AD.ov=null}catch(e){$('nmsg').textContent=e.message}};
  $('aitest').onclick=async()=>{$('aires').textContent='Testando...';try{const x=await api('/admin/aitest',{uid:'x'});$('aires').innerHTML=x.results.map(i=>(i.ok?'✅ ':'❌ ')+esc(i.name)+' ('+i.ms+' ms)'+(i.erro?' · '+esc(i.erro):'')).join('<br>')}catch(e){$('aires').textContent=e.message}};
@@ -1221,6 +1227,9 @@ cuse('sample').then(s=>{if(!s&&API_URL&&!AUTH_ON)$('codebox').hidden=false});
  const g0=$('gen').onclick;$('gen').onclick=()=>{if(need(0)&&need(1))g0();else go(need(0)?1:0,1)};
  go(0,0);window.wzGo=go;
 })();
+
+$('assinbtn').onclick=()=>showPay('assinatura');
+$('gtipo').addEventListener('change',()=>{try{showCred()}catch(e){}});
 
 fillTipos();
 </script>
