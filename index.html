@@ -694,7 +694,14 @@ async function callModel(prompt,onText){
  if(!API_URL)throw {code:'sem_servidor'};
  if(AUTH_ON&&!A.user)throw {code:'api',message:'Faça login para continuar.'};
  const hd={'content-type':'application/json','x-access-code':$('gcode').value.trim()};if(AUTH_ON)hd.authorization='Bearer '+await token();
- const r=await fetch(API_URL,{method:'POST',signal:G.ctl.signal,headers:hd,body:JSON.stringify({prompt,jobId:G.job})});
+ let r;
+ for(let n=0;;n++){
+  r=await fetch(API_URL,{method:'POST',signal:G.ctl.signal,headers:hd,body:JSON.stringify({prompt,jobId:G.job})});
+  if(r.ok||(r.status!==503&&r.status!==429)||n>=6)break;
+  const base=$('gmsg').textContent.replace(/ \(aguardando.*$/,'');
+  for(let k=25;k>0;k--){setMsg(base+' (aguardando a IA liberar, nova tentativa em '+k+'s)');await new Promise(z=>setTimeout(z,1000));if(G.ctl.signal.aborted)throw {name:'AbortError'}}
+  setMsg(base);
+ }
  if(!r.ok){const e=await r.json().catch(()=>({}));throw {code:'api',message:e.error||('Erro '+r.status)}}
  const j=await r.json();return j.text
 }
