@@ -394,6 +394,7 @@ body.adm-on .days input:checked+span{background:var(--grad);color:#1b1305;border
 .hfloat{display:none;position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;max-width:560px;margin:0 auto;padding:10px 16px;border-radius:20px;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;background:linear-gradient(135deg,#34d399,#38bdf8 55%,#6366f1);color:#fff;box-shadow:0 18px 40px -12px rgba(5,6,60,.95),inset 0 1px 0 rgba(255,255,255,.4)}
 body.on-h .hfloat[data-ok="1"]{display:flex}.hfloat div{text-align:center}.hfloat small{display:block;font:600 .66rem Inter,sans-serif;opacity:.92}.hfloat b{font:800 1.08rem Inter,sans-serif}.hfloat span{font-size:1.1rem}
 body.on-h main{padding-bottom:110px}
+.ferlist{margin-top:8px;padding:10px 14px;border-radius:14px;background:rgba(247,183,51,.14);border:1px solid rgba(247,183,51,.45);color:#fff3d6;font-size:.88rem;line-height:1.45}.ferlist b{color:#fff}
 </style>
 
 <div class="mesh" aria-hidden="true"></div>
@@ -518,12 +519,14 @@ body.on-h main{padding-bottom:110px}
 <div class="hstep"><b>4</b> Quando você começa?</div>
 <label for="start">Data de início</label><input id="start" type="date">
 <div class="livebar" id="livebar"></div>
+<div class="ferlist" id="ferlist" hidden></div>
 <div class="hstep"><b>5</b> Em quais dias da semana?</div>
 <div class="days" id="wd"></div>
 <details class="adv"><summary>⚙️ Mais opções: feriados, folgas e mínimo por dia</summary>
 <label for="minday">Mínimo por dia</label><select id="minday"><option value="0">Sem mínimo</option><option value="1">1 h</option><option value="2">2 h</option></select>
-<label for="skip">Dias que não vai (provas, folgas), um por linha: dd/mm/aaaa</label><textarea id="skip" rows="2" placeholder="15/02/2027"></textarea>
-<label class="chk"><input type="checkbox" id="nfer" checked> <span>Pular feriados nacionais fixos (1/1, 21/4, 1/5, 7/9, 12/10, 2/11, 15/11, 20/11, 25/12)</span></label>
+<label for="skip">Feriado municipal ou outro dia que não vai (provas, folgas), um por linha: dd/mm/aaaa</label><textarea id="skip" rows="2" placeholder="15/02/2027"></textarea>
+<label class="chk"><input type="checkbox" id="nfer" checked> <span>Pular feriados nacionais (1/1, Sexta-feira Santa, 21/4, 1/5, 7/9, 12/10, 2/11, 15/11, 20/11, 25/12)</span></label>
+<label class="chk"><input type="checkbox" id="nfac" checked> <span>Pular também Carnaval e Corpus Christi (pontos facultativos)</span></label>
 <div class="note">Algumas faculdades exigem mínimo por dia (UNIGRANDE: 2 h). O app respeita tudo sozinho.</div></details></section>
 
 <section class="card hres" id="hres"><div id="warn"></div>
@@ -757,7 +760,16 @@ function addAct(n,h){const d=document.createElement('div');d.className='act';
 function applyPreset(){const p=presetsOf($('inst').value)[$('tipo').value];$('total').value=p.total;$('acts').innerHTML='';p.acts.forEach(a=>addAct(a[0],a[1]));
  $('minday').value=p.min||0;$('presetnote').textContent=p.nota||'';run()}
 function syncTotal(){const s=[...document.querySelectorAll('.ah')].reduce((a,e)=>a+(+e.value||0),0);if(s>0)$('total').value=s}
-function feriados(){if(!$('nfer').checked||!$('start').value)return[];const y=+$('start').value.slice(0,4),o=[];for(let a=y;a<=y+1;a++)['01-01','04-21','05-01','09-07','10-12','11-02','11-15','11-20','12-25'].forEach(m=>o.push(a+'-'+m));return o}
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+function feriadoMap(){const o={};if(!$('start').value)return o;const y=+$('start').value.slice(0,4);
+ for(let a=y;a<=y+2;a++){
+  if($('nfer').checked){[['01-01','Confraternização Universal'],['04-21','Tiradentes'],['05-01','Dia do Trabalho'],['09-07','Independência'],['10-12','Nossa Senhora Aparecida'],['11-02','Finados'],['11-15','Proclamação da República'],['11-20','Consciência Negra'],['12-25','Natal']].forEach(([m,n])=>o[a+'-'+m]=n);
+   const e=easter(a);o[iso(addD(e,-2))]='Sexta-feira Santa'}
+  if($('nfac').checked){const e=easter(a);o[iso(addD(e,-48))]='Carnaval';o[iso(addD(e,-47))]='Carnaval';o[iso(addD(e,60))]='Corpus Christi'}}
+ return o}
+function feriados(){return Object.keys(feriadoMap())}
 function skipList(){return feriados().concat( $('skip').value.split(/\n|,/).map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?`${m[3]}-${pad(+m[2])}-${pad(+m[1])}`:null}).filter(Boolean))}
 let lastText='';
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -802,6 +814,8 @@ function run(){
  const skipSet=new Set(skipList()),weeks=Object.keys(r.weeks).length,corr=Math.round((r.last.date-r.first.date)/86400000)+1,mx=Math.max(...Object.values(r.weeks));
  const dl=x=>DIAL[x.getDay()];
  $('livebar').innerHTML='🏁 Você começa em <b>'+fmtDate(r.first.date)+'</b> ('+dl(r.first.date)+') e termina em <b>'+fmtDate(r.last.date)+'</b> ('+dl(r.last.date)+') · <b>'+r.count+' dias</b> de estágio';$('livebar').hidden=false;
+ {const fm=feriadoMap(),L=[];for(let d=new Date(r.first.date);d<=r.last.date;d=addD(d,1)){const k=iso(d),w=d.getDay();if(fm[k]&&w!==0&&w!==6&&document.querySelector('#wd'+w)&&document.querySelector('#wd'+w).checked)L.push(fmtDate(d).slice(0,5)+' ('+fm[k]+')')}
+  $('ferlist').innerHTML=L.length?'🎌 Feriados já descontados no seu período: <b>'+L.join(', ')+'</b>':'🎌 Nenhum feriado nacional cai nos seus dias de estágio.';$('ferlist').hidden=false}
  $('f_ini').textContent=fmtDate(r.first.date).slice(0,5);$('f_fim').textContent=fmtDate(r.last.date).slice(0,5);$('f_dias').textContent=r.count;$('hfloat').dataset.ok='1';
  $('h_ini').textContent=fmtDate(r.first.date);$('h_inis').textContent=DIAL[r.first.date.getDay()];$('h_fim').textContent=fmtDate(r.last.date);$('h_fims').textContent=DIAL[r.last.date.getDay()];
  const kp=(c,i,l,v,s)=>'<div class="kp2 '+c+'"><span class="kic">'+i+'</span><small>'+l+'</small><b>'+v+'</b><em>'+s+'</em></div>';
@@ -818,7 +832,7 @@ function run(){
 }
 function parseISO(s){const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)}
 $('inst').onchange=fillTipos;$('tipo').onchange=applyPreset;
-['total','perday','minday','start','time','skip','nfer'].forEach(i=>$(i).addEventListener('input',run));
+['total','perday','minday','start','time','skip','nfer','nfac'].forEach(i=>$(i).addEventListener('input',run));
 document.querySelectorAll('#wd input').forEach(e=>e.addEventListener('change',run));
 $('addact').onclick=()=>{addAct('Nova atividade',0)};
 $('tchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('total').value=b.dataset.v;rescaleActs();run()};
