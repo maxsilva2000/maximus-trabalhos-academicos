@@ -384,7 +384,7 @@ button.ur{display:block;width:100%;text-align:left;background:rgba(255,255,255,.
 <section class="card" id="gencard"><h2><span class="ic">✍️</span>Gerar o trabalho</h2>
 <div class="wz" id="wz"><div class="wzbar"><i id="wzfill"></i></div><div class="wzsteps"><span data-s="0">Trabalho</span><span data-s="1">Seus dados</span><span data-s="2">Gerar</span></div></div>
 <div class="blk"><div class="bt"><b>1</b> O trabalho</div>
-<div class="g2"><div><label for="gtipo">Tipo de trabalho</label><select id="gtipo"><option>Estágio supervisionado</option><option>Projeto de extensão</option><option>TCC</option><option value="Prática pedagógica (projeto de ensino)">Portfólio: prática pedagógica (projeto de ensino)</option></select></div>
+<div class="g2"><div><label for="gtipo">Tipo de trabalho</label><select id="gtipo"><option>Estágio supervisionado</option><option>Projeto de extensão</option><option>TCC</option><option value="Prática pedagógica (projeto de ensino)">Portfólio</option></select></div>
 <div id="modbox"><label for="gmod">Modalidade do estágio</label><select id="gmod"><option>Observação</option><option>Coparticipação</option><option>Regência</option><option>Gestão escolar</option></select></div></div>
 <label for="gnivel">Etapa ou público</label><input id="gnivel" placeholder="Ex.: 3º ano do Ensino Fundamental">
 <label for="gtema" id="gtemal">Tema</label><input id="gtema" placeholder="Ex.: Alfabetização de alunos com deficiência"></div>
@@ -735,15 +735,14 @@ const MODS={
   ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]]
 };
 SECS["Prática pedagógica (projeto de ensino)"]=[
-  ["Introdução","apresente o tema, a dificuldade de aprendizagem escolhida e o objeto de conhecimento da BNCC trabalhado"],
-  ["Justificativa","explique por que o tema importa para a turma e para a formação do professor"],
+  ["Apresentação","apresente o portfólio, o tema escolhido, o que ele reúne e como está organizado, em primeira pessoa"],
+  ["Contextualização do tema","explique o tema, a área do curso a que pertence e por que ele foi escolhido para compor o portfólio"],
   ["Objetivos","objetivo geral e objetivos específicos, com verbos no infinitivo"],
-  ["Conteúdos","conteúdos organizados em subtópicos, ligados ao objeto de conhecimento"],
-  ["Metodologias","estratégias e passo a passo das aulas, com uso da BNCC"],
-  ["Recursos didáticos","materiais e recursos necessários, em texto corrido"],
-  ["Cronograma","distribuição das aulas por semana ou encontro, em texto corrido"],
-  ["Avaliação","como a aprendizagem será observada e avaliada, com critérios"],
-  ["Implementação e reflexão","como o projeto seria aplicado e possíveis desafios e soluções"],
+  ["Fundamentação teórica","base teórica do tema, com citações indiretas de autores e documentos da área do curso"],
+  ["Desenvolvimento das atividades","registro organizado do que foi estudado, produzido ou realizado, em texto corrido, só com o que consta nas anotações; sem anotações, descreva as atividades de forma geral e coerente com o tema"],
+  ["Análise e reflexão crítica","relacione o que foi feito com a teoria, destaque dificuldades, soluções e aprendizados"],
+  ["Contribuições para a formação","o que o trabalho representou para a formação acadêmica e profissional"],
+  ["Considerações finais","retome o percurso, os resultados e os próximos passos"],
   ["Referências","lista em ordem alfabética, NBR 6023, só obras que existem de verdade e que você tenha certeza"]];
 const INST_SECS={
  "UNIGRANDE|Estágio supervisionado":[
@@ -771,7 +770,7 @@ const INST_SECS={
 };
 function secsFor(tipo){const k=$('inst').value+'|'+tipo;if(tipo==='Estágio supervisionado'&&!INST_SECS[k])return MODS[$('gmod').value];return INST_SECS[k]||SECS[tipo]}
 function temaEfetivo(){const v=$('gtema').value.trim();return v||($('gtipo').value==='Estágio supervisionado'?'Estágio supervisionado de '+$('gmod').value.toLowerCase():'')}
-function ajustaTipo(){const e=$('gtipo').value==='Estágio supervisionado';{const x=$('escbox');if(x)x.hidden=!(e||$('gtipo').value==='Projeto de extensão')}$('modbox').hidden=!e;$('gtemal').textContent=e?'Foco do estágio (opcional)':'Tema';$('gtema').placeholder=e?'Ex.: Alfabetização de alunos com deficiência':'Ex.: Alfabetização de alunos com deficiência'}
+function ajustaTipo(){const e=$('gtipo').value==='Estágio supervisionado';{const x=$('escbox');if(x)x.hidden=!(e||$('gtipo').value==='Projeto de extensão')}$('modbox').hidden=!e;const pf=$('gtipo').value.startsWith('Prática');$('gtemal').textContent=e?'Foco do estágio (opcional)':(pf?'Tema do portfólio':'Tema');$('gtema').placeholder=pf?'Digite o tema do seu portfólio':'Ex.: Alfabetização de alunos com deficiência'}
 $('gtipo').onchange=ajustaTipo;ajustaTipo();
 
 const cuse=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
@@ -801,7 +800,7 @@ Etapa ou público: ${ctx.nivel||'não informado'}
 Escola ou local: ${ctx.escola||'não informado'}
 ${ctx.escDados?`DADOS DA ESCOLA INFORMADOS PELO ESTUDANTE (fatos confirmados; cite os pertinentes a esta seção, exatamente como estão, e não invente os que faltam)\n${ctx.escDados}\n`:''}Carga horária e período: ${ctx.carga}
 
-ANOTAÇÕES REAIS DO ESTUDANTE (única fonte de fatos sobre a experiência)
+${ctx.tipo.startsWith('Prática')?`OBSERVAÇÃO: o portfólio pode ser de qualquer área do curso (${ctx.curso||'não informado'}). Use fundamentação e referências próprias do tema e do curso; não force educação, escola nem BNCC se o tema não for dessa área.\n\n`:''}ANOTAÇÕES REAIS DO ESTUDANTE (única fonte de fatos sobre a experiência)
 ${ctx.notas||'(sem anotações: escreva o texto completo de forma geral, sem episódios específicos)'}
 
 SEÇÕES DO TRABALHO: ${list.map(s=>s[0]).join(' | ')}\nEstrutura e normas conforme o modelo de ${ctx.inst}.
@@ -987,7 +986,7 @@ function dados(){
   mat:$('gmat').value.trim(),polo:$('gpolo').value.trim(),orient:$('gorient').value.trim(),disc:$('gdisc').value.trim()};
 }
 function natureza(d){
- const alvo={'Estágio supervisionado':'Relatório de estágio supervisionado'+($('gmod').value?' de '+$('gmod').value.toLowerCase():''),'Projeto de extensão':'Relatório de atividades extensionistas','TCC':'Trabalho de conclusão de curso','Prática pedagógica (projeto de ensino)':'Trabalho'}[d.tipo];
+ const alvo={'Estágio supervisionado':'Relatório de estágio supervisionado'+($('gmod').value?' de '+$('gmod').value.toLowerCase():''),'Projeto de extensão':'Relatório de atividades extensionistas','TCC':'Trabalho de conclusão de curso','Prática pedagógica (projeto de ensino)':'Portfólio acadêmico'}[d.tipo];
  return alvo+' apresentado ao curso de '+(d.curso||'[curso]')+' '+d.instProp+(d.disc?', na disciplina '+d.disc:'')+', como requisito parcial para avaliação.';
 }
 function checkExport(){
@@ -1040,7 +1039,7 @@ async function exportPdf(){
  try{
   await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);
   const doc=new window.jspdf.jsPDF({unit:'cm',format:'a4'});
-  doc.setProperties({title:d.tema,author:d.nome,creator:d.nome,subject:d.tipo});
+  doc.setProperties({title:d.tema,author:d.nome,creator:d.nome,subject:String(d.tipo).startsWith('Prática')?'Portfólio':d.tipo});
   const M={t:3,l:3,b:2,r:2},W=21-M.l-M.r,LH=0.635,SH=0.423;let y=M.t;
   const font=(st)=>doc.setFont('times',st||'normal');const size=n=>doc.setFontSize(n);
   const center=(t,yy,st,sz)=>{font(st);size(sz||12);doc.text(t,10.5+(M.l-M.r)/2,yy,{align:'center'})};
@@ -1197,6 +1196,7 @@ document.querySelectorAll('#atabs button').forEach(b=>b.onclick=()=>{AD.cur=null
 $('areload').onclick=()=>{AD.ov=null;AD.cur=null;admRender()};
 
 /* ---- trabalhos salvos ---- */
+const tipoNome=t=>String(t).startsWith('Prática')?'Portfólio':t;
 const WF=['inst','tipo','gtipo','gmod','gnivel','gtema','gnome','gcurso','gmat','gpolo','gorient','gdisc','glocal','gescola','esc_fant','esc_cnpj','esc_end','esc_bairro','esc_cid','esc_tel','esc_mail','esc_dir','esc_coord','esc_sup','esc_func','esc_alun','esc_etapas','esc_rede','gnotas','instcustom'];
 let saveT=null;
 async function saveWork(now){
@@ -1206,7 +1206,7 @@ async function saveWork(now){
   try{
    const form={};WF.forEach(k=>{const e=$(k);if(e)form[k]=e.value});
    const d=dados();
-   const r=await api('/works/save',{id:G.workId,title:(d.tema||d.tipo)+' · '+d.inst,tipo:d.tipo,inst:d.inst,form,ctx:G.ctx,secs:G.secs.map(s=>({title:s.title,num:s.num,text:s.el.textContent}))});
+   const r=await api('/works/save',{id:G.workId,title:(d.tema||tipoNome(d.tipo))+' · '+d.inst,tipo:tipoNome(d.tipo),inst:d.inst,form,ctx:G.ctx,secs:G.secs.map(s=>({title:s.title,num:s.num,text:s.el.textContent}))});
    G.workId=r.id;$('savedmsg').textContent='Salvo na sua conta às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.';loadWorks()
   }catch(e){$('savedmsg').textContent='Não consegui salvar agora: '+e.message}};
  if(now)return run();saveT=setTimeout(run,6000);
